@@ -1,731 +1,846 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Александр Скобелев — QA-инженер</title>
-  <style>
-    :root {
-      --navy: #1B2A4A;
-      --navy-light: #24375E;
-      --blue: #2B6CB0;
-      --blue-soft: #93C5FD;
-      --bg: #F8FAFC;
-      --card: #FFFFFF;
-      --text: #1E293B;
-      --muted: #475569;
-      --border: #E2E8F0;
-      --radius: 14px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* Навигация */
-    header {
-      background: rgba(27, 42, 74, 0.96);
-      backdrop-filter: blur(8px);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 64px;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: #fff;
-      font-weight: 700;
-      font-size: 16px;
-    }
-
-    .logo-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--blue);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 24px;
-      font-size: 14px;
-      color: #CBD5E1;
-    }
-
-    .nav-links a:hover {
-      color: #FFFFFF;
-    }
-
-    /* Шапка (Hero) */
-    .hero {
-      background: linear-gradient(135deg, var(--navy) 0%, #0F172A 100%);
-      color: #fff;
-      padding: 64px 0 76px;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.4fr 0.6fr;
-      gap: 40px;
-      align-items: center;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(34, 197, 94, 0.14);
-      color: #86EFAC;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
-      margin-bottom: 18px;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4ADE80;
-    }
-
-    .hero h1 {
-      font-size: 38px;
-      line-height: 1.18;
-      margin-bottom: 10px;
-    }
-
-    .hero-role {
-      font-size: 18px;
-      color: var(--blue-soft);
-      font-weight: 600;
-      margin-bottom: 18px;
-    }
-
-    .hero-desc {
-      color: #CBD5E1;
-      font-size: 15.5px;
-      max-width: 620px;
-      margin-bottom: 28px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 11px 20px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 14.5px;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
-    }
-
-    .btn-primary {
-      background: var(--blue);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: #2563EB;
-    }
-
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.06);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .btn-outline:hover {
-      background: rgba(255, 255, 255, 0.12);
-    }
-
-    .hero-photo-wrap {
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    .hero-photo {
-      width: 240px;
-      height: 240px;
-      object-fit: cover;
-      border-radius: 22px;
-      border: 3px solid rgba(147, 197, 253, 0.35);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-      background: var(--navy-light);
-    }
-
-    /* Секции */
-    section {
-      padding: 56px 0;
-    }
-
-    .section-title {
-      font-size: 24px;
-      color: var(--navy);
-      margin-bottom: 8px;
-    }
-
-    .section-sub {
-      color: var(--muted);
-      font-size: 15px;
-      margin-bottom: 28px;
-    }
-
-    /* Карточки результатов */
-    .highlights {
-      margin-top: -38px;
-      padding-top: 0;
-      padding-bottom: 24px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    }
-
-    .highlight-card {
-      border-top: 4px solid var(--blue);
-    }
-
-    .card h3 {
-      font-size: 16.5px;
-      color: var(--navy);
-      margin-bottom: 8px;
-    }
-
-    .card p {
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    /* Опыт */
-    .exp-list {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .exp-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-
-    .exp-meta {
-      font-size: 13.5px;
-      color: var(--blue);
-      font-weight: 600;
-    }
-
-    .exp-sub {
-      font-size: 13.5px;
-      color: #64748B;
-      margin-bottom: 16px;
-    }
-
-    .role-block {
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--blue);
-      border-radius: 10px;
-      padding: 16px 18px;
-      margin-bottom: 14px;
-    }
-
-    .role-block:last-child {
-      margin-bottom: 0;
-    }
-
-    .role-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .role-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--navy);
-    }
-
-    .role-dates {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--blue);
-    }
-
-    .role-intro {
-      font-size: 14px;
-      color: var(--muted);
-      font-style: italic;
-      margin-bottom: 10px;
-    }
-
-    .exp-ul {
-      padding-left: 18px;
-      font-size: 14.3px;
-      color: var(--text);
-    }
-
-    .exp-ul li {
-      margin-bottom: 7px;
-    }
-
-    .exp-ul li:last-child {
-      margin-bottom: 0;
-    }
-
-    /* Стек */
-    .stack-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .tag {
-      background: #EFF6FF;
-      color: #1E40AF;
-      border: 1px solid #DBEAFE;
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    /* Образование и публикации */
-    .cert-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-    }
-
-    .cert-year {
-      display: inline-block;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--blue);
-      background: #EFF6FF;
-      padding: 3px 10px;
-      border-radius: 6px;
-      margin-bottom: 8px;
-    }
-
-    .pub-card {
-      margin-top: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-      flex-wrap: wrap;
-      border-left: 4px solid var(--blue);
-    }
-
-    .pub-link {
-      color: var(--blue);
-      font-weight: 600;
-      font-size: 14.5px;
-      white-space: nowrap;
-    }
-
-    .pub-link:hover {
-      text-decoration: underline;
-    }
-
-    /* О себе */
-    .about-card {
-      background: #F1F5F9;
-      border-left: 4px solid var(--blue);
-      border-radius: 12px;
-      padding: 22px 24px;
-      font-size: 15px;
-      color: var(--text);
-    }
-
-    .lang-line {
-      margin-bottom: 12px;
-      font-size: 14.5px;
-      color: var(--navy);
-      font-weight: 600;
-    }
-
-    /* Контакты */
-    .contacts-box {
-      background: var(--navy);
-      color: #fff;
-      border-radius: 18px;
-      padding: 36px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-
-    .contacts-box h2 {
-      font-size: 24px;
-      margin-bottom: 6px;
-    }
-
-    .contacts-box p {
-      color: #CBD5E1;
-      font-size: 15px;
-    }
-
-    .contact-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    footer {
-      text-align: center;
-      padding: 28px 0;
-      color: #64748B;
-      font-size: 13.5px;
-      border-top: 1px solid var(--border);
-    }
-
-    /* Адаптив */
-    @media (max-width: 860px) {
-      .hero-grid {
-        grid-template-columns: 1fr;
-        text-align: center;
-      }
-      .hero-photo-wrap {
-        justify-content: center;
-        order: -1;
-      }
-      .hero-desc {
-        margin-left: auto;
-        margin-right: auto;
-      }
-      .hero-actions {
-        justify-content: center;
-      }
-      .grid-3, .stack-grid, .cert-grid {
-        grid-template-columns: 1fr;
-      }
-      .nav-links {
-        display: none;
-      }
-    }
-  </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Александр Скобелев — QA-инженер</title>
+    <meta name="description"
+        content="Александр Скобелев — QA-инженер (Manual, REST/SOAP API, Web, Mobile). Более 3 лет в ручном тестировании и более 5 лет опыта в промышленном инжиниринге." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://alekskobelev.github.io/Aleksander_Skobelev_QA/" />
+    <meta property="og:title" content="Александр Скобелев — QA-инженер" />
+    <meta property="og:description"
+        content="Тестирование веб-сервисов, мобильных приложений и API (REST/SOAP, WebSocket). SQL, Postman, Cypress, JMeter, Sentry, Charles Proxy, Docker, Linux." />
+    <meta property="og:image" content="https://alekskobelev.github.io/Aleksander_Skobelev_QA/logo.png" />
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232B6CB0'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='28' font-weight='700'%3E%D0%90%D0%A1%3C/text%3E%3C/svg%3E" />
+    <style>
+        :root {
+            --navy: #1B2A4A;
+            --navy-light: #24375E;
+            --blue: #2B6CB0;
+            --blue-soft: #93C5FD;
+            --bg: #F8FAFC;
+            --card: #FFFFFF;
+            --text: #1E293B;
+            --muted: #475569;
+            --border: #E2E8F0;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Навигация */
+        header {
+            background: rgba(27, 42, 74, 0.96);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .logo-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--blue);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            color: #CBD5E1;
+        }
+
+        .nav-links a:hover {
+            color: #FFFFFF;
+        }
+
+        /* Шапка (Hero) */
+        .hero {
+            background: linear-gradient(135deg, var(--navy) 0%, #0F172A 100%);
+            color: #fff;
+            padding: 64px 0 76px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 0.6fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(34, 197, 94, 0.14);
+            color: #86EFAC;
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 18px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ADE80;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            line-height: 1.18;
+            margin-bottom: 10px;
+        }
+
+        .hero-role {
+            font-size: 18px;
+            color: var(--blue-soft);
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .hero-desc {
+            color: #CBD5E1;
+            font-size: 15.5px;
+            max-width: 610px;
+            margin-bottom: 28px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14.5px;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #2563EB;
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .hero-photo-wrap {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .hero-photo {
+            width: 240px;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 22px;
+            border: 3px solid rgba(147, 197, 253, 0.35);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+            background: var(--navy-light);
+        }
+
+        /* Секции */
+        section {
+            padding: 56px 0;
+        }
+
+        main[id],
+        section[id] {
+            scroll-margin-top: 80px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: var(--navy);
+            margin-bottom: 8px;
+        }
+
+        .section-sub {
+            color: var(--muted);
+            font-size: 15px;
+            margin-bottom: 28px;
+        }
+
+        /* Карточки преимуществ */
+        .highlights {
+            margin-top: -38px;
+            padding-top: 0;
+            padding-bottom: 24px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+
+        .highlight-card {
+            border-top: 4px solid var(--blue);
+        }
+
+        .card h3 {
+            font-size: 16.5px;
+            color: var(--navy);
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        /* Стек */
+        .stack-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .stack-card-wide {
+            grid-column: span 2;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .tag {
+            background: #EFF6FF;
+            color: #1E40AF;
+            border: 1px solid #DBEAFE;
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* Опыт */
+        .exp-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .exp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .exp-meta {
+            font-size: 13.5px;
+            color: var(--blue);
+            font-weight: 600;
+        }
+
+        .exp-sub {
+            font-size: 13.5px;
+            color: #64748B;
+            margin-bottom: 16px;
+        }
+
+        .role-block {
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--blue);
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+        }
+
+        .role-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .role-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .role-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .role-dates {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--blue);
+        }
+
+        .exp-ul {
+            padding-left: 18px;
+            font-size: 14.3px;
+            color: var(--text);
+        }
+
+        .exp-ul li {
+            margin-bottom: 6px;
+        }
+
+        .exp-ul li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Сертификаты и проекты */
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .project-card {
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--blue-soft);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        .project-card p {
+            flex-grow: 1;
+        }
+
+        .project-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--blue);
+        }
+
+        .project-link:hover {
+            text-decoration: underline;
+        }
+
+        .projects-note {
+            margin-top: 18px;
+            font-size: 13.5px;
+            color: var(--muted);
+        }
+
+        .cert-year {
+            display: inline-block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--blue);
+            background: #EFF6FF;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        /* Контакты */
+        .contacts-box {
+            background: var(--navy);
+            color: #fff;
+            border-radius: 18px;
+            padding: 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .contacts-box h2 {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .contacts-box p {
+            color: #CBD5E1;
+            font-size: 15px;
+        }
+
+        .contact-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 28px 0;
+            color: #64748B;
+            font-size: 13.5px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Адаптив */
+        @media (max-width: 860px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-photo-wrap {
+                justify-content: center;
+                order: -1;
+            }
+
+            .hero-desc {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-actions {
+                justify-content: center;
+            }
+
+            .grid-3,
+            .stack-grid,
+            .cert-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stack-card-wide {
+                grid-column: span 1;
+            }
+
+            .nav {
+                height: auto;
+                min-height: 56px;
+                padding-top: 10px;
+                padding-bottom: 10px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: space-between;
+                gap: 8px;
+                font-size: 12.5px;
+                overflow-x: auto;
+                scrollbar-width: none;
+                padding-top: 4px;
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+            }
+
+            .nav-links a {
+                white-space: nowrap;
+            }
+
+            .hero {
+                padding: 44px 0 64px;
+            }
+
+            .contacts-box {
+                padding: 26px 20px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-  <header>
-    <div class="container nav">
-      <a href="#top" class="logo">
-        <span class="logo-badge">АС</span>
-        <span>Александр Скобелев</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#experience">Опыт</a>
-        <a href="#skills">Стек</a>
-        <a href="#education">Образование</a>
-        <a href="#contacts">Контакты</a>
-      </nav>
-    </div>
-  </header>
+    <header>
+        <div class="container nav">
+            <a href="#top" class="logo">
+                <span class="logo-badge">АС</span>
+                <span>Александр Скобелев</span>
+            </a>
+            <nav class="nav-links">
+                <a href="#skills">Навыки</a>
+                <a href="#experience">Опыт</a>
+                <a href="#projects">Проекты</a>
+                <a href="#education">Образование</a>
+                <a href="#contacts">Контакты</a>
+            </nav>
+        </div>
+    </header>
 
-  <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="status-pill">
-            <span class="status-dot"></span>
-            Открыт к предложениям (удалённо / гибрид / офис)
-          </div>
-          <h1>Александр Скобелев</h1>
-          <div class="hero-role">QA-инженер • Manual • REST / SOAP API • Web • Mobile</div>
-          <p class="hero-desc">
-            QA-инженер с опытом более 3 лет в ручном тестировании Web, Mobile и API (REST, SOAP, WebSocket).
-            До перехода в QA работал в промышленном инжиниринге: отлаживал сложные системы и разрабатывал
-            программные модули. Нахожу причины сбоев через Chrome DevTools, Charles Proxy, SQL-запросы,
-            Sentry и серверные логи, оформляю понятные баг-репорты для разработчиков.
-          </p>
-          <div class="hero-actions">
-            <a href="https://t.me/alek_skobelev" target="_blank" rel="noopener" class="btn btn-primary">Написать в Telegram</a>
-            <a href="https://github.com/alekskobelev" target="_blank" rel="noopener" class="btn btn-outline">GitHub</a>
-            <a href="mailto:alekskobelev@mail.ru" class="btn btn-outline">alekskobelev@mail.ru</a>
-          </div>
-        </div>
-        <div class="hero-photo-wrap">
-          <img src="logo.png" alt="Александр Скобелев — QA-инженер" class="hero-photo" />
-        </div>
-      </div>
-    </section>
-
-    <!-- 3 карточки главных результатов -->
-    <section class="highlights">
-      <div class="container grid-3">
-        <div class="card highlight-card">
-          <h3>Ускорил проверку бэкенда</h3>
-          <p>Собрал коллекции запросов в Postman, настроил Mock Servers и добавил автотесты на JavaScript (проверка статус-кодов, полей JSON и времени ответа).</p>
-        </div>
-        <div class="card highlight-card">
-          <h3>Сократил лишнюю переписку</h3>
-          <p>Ввел единый понятный формат баг-репортов со скриншотами, cURL-запросами, ссылками на ошибки в Sentry и фрагментами логов из Kibana.</p>
-        </div>
-        <div class="card highlight-card">
-          <h3>Навел порядок в документации</h3>
-          <p>Разделил проверки на подробные сценарии в TestIT для критичных разделов (права доступа, расчеты, заявки) и быстрые чек-листы в Miro.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Опыт работы -->
-    <section id="experience">
-      <div class="container">
-        <h2 class="section-title">Опыт и ключевые задачи</h2>
-        <p class="section-sub">Переход из промышленного инжиниринга в разработку модулей и тестирование B2B-платформы</p>
-
-        <div class="exp-list">
-          <div class="card">
-            <div class="exp-header">
-              <h3>Тестирование и развитие цифровой B2B-платформы</h3>
-              <span class="exp-meta">Веб-сервисы, личный кабинет, CRM и интеграции</span>
+    <main id="top">
+        <!-- Hero -->
+        <section class="hero">
+            <div class="container hero-grid">
+                <div>
+                    <div class="status-pill">
+                        <span class="status-dot"></span>
+                        Москва • Открыт к предложениям (удалённо / гибрид / офис)
+                    </div>
+                    <h1>Александр Скобелев</h1>
+                    <div class="hero-role">QA-инженер • Manual • REST / SOAP API • Web • Mobile</div>
+                    <p class="hero-desc">
+                        Тестирую веб-сервисы, мобильные приложения и API более 3 лет. До перехода в QA более 5 лет
+                        работал в промышленном инжиниринге: отлаживал сложные системы и разрабатывал программные модули.
+                        Системно подхожу к поиску дефектов, навожу порядок в документации и пишу понятные баг-репорты.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="https://t.me/alek_skobelev" target="_blank" rel="noopener noreferrer"
+                            class="btn btn-primary">Написать в Telegram</a>
+                        <a href="https://github.com/alekskobelev" target="_blank" rel="noopener noreferrer"
+                            class="btn btn-outline">GitHub</a>
+                        <a href="mailto:alekskobelev@mail.ru" class="btn btn-outline">alekskobelev@mail.ru</a>
+                    </div>
+                </div>
+                <div class="hero-photo-wrap">
+                    <img src="logo.png" alt="Александр Скобелев — QA-инженер" class="hero-photo" />
+                </div>
             </div>
-            <div class="exp-sub">Ручное тестирование Web, Mobile и API • Переход в QA из разработки модулей</div>
+        </section>
 
-            <div class="role-block">
-              <div class="role-header">
-                <span class="role-title">QA-инженер (Manual / REST API / Web / Mobile)</span>
-                <span class="role-dates">Опыт в QA — 3+ года</span>
-              </div>
-              <p class="role-intro">
-                Проводил функциональное, интеграционное, регрессионное и Smoke-тестирование платформы (публичный портал, личный кабинет B2B, внутренняя CRM и CMS):
-              </p>
-              <ul class="exp-ul">
-                <li><strong>Публичный портал и админка:</strong> проверял каталог оборудования, фильтры по характеристикам, сравнение моделей, конфигуратор подбора, калькулятор окупаемости и формы заявок. Сверял верстку с макетами в Figma, проверял отображение в разных браузерах и на мобильных экранах.</li>
-                <li><strong>Личный кабинет и права доступа:</strong> тестировал вход в систему, сессии и разграничение прав для 6 ролей пользователей. Проверял, чтобы клиент видел только свои договоры, лицензии и тикеты и не мог открыть чужие документы при подмене ID в запросе.</li>
-                <li><strong>Внутренняя CRM и интеграции:</strong> проводил интеграционное тестирование воронки продаж, импорта прайс-листов из CSV, расчета ставок НДС при генерации коммерческих предложений и договоров, автозаполнения реквизитов компаний по ИНН (DaData), графика поверок (ФГИС «Аршин») и уведомлений через Apache Kafka.</li>
-                <li><strong>Мобильные сценарии и API:</strong> проверял доставку PUSH-уведомлений и переходы по диплинкам. Тестировал REST API, SOAP (WSDL) и WebSocket через Postman (коллекции, Mock Servers, автотесты на JavaScript), Swagger и SoapUI; имитировал ошибки сервера и медленную сеть в Charles Proxy и WireMock.</li>
-                <li><strong>Базы данных, логи и ИИ:</strong> проверял сохранение данных SQL-запросами в PostgreSQL (DBeaver, Metabase) и MongoDB, разбирал ошибки в Sentry и логах Kibana, смотрел метрики в Grafana и трассировки в Jaeger, поднимал тестовые окружения в Docker и Linux. Использовал нейросети (GPT) для генерации тестовых данных, подбора граничных проверок и сборки локального тестового стенда.</li>
-                <li><strong>Процессы:</strong> вел задачи и баг-репорты в Яндекс Трекере, проверял требования аналитика до начала разработки, участвовал в планировании, регрессах и контроле после выпуска обновлений.</li>
-              </ul>
+        <!-- 3 карточки преимуществ -->
+        <section class="highlights">
+            <div class="container grid-3">
+                <div class="card highlight-card">
+                    <h3>Опыт в QA — более 3 лет</h3>
+                    <p>Тестирование внутренних веб-сервисов, клиентского портала (B2B/B2C), внутренней CRM и внешних
+                        интеграций: Web, Mobile, API, SQL и логи.</p>
+                </div>
+                <div class="card highlight-card">
+                    <h3>Инженерный бэкграунд (5+ лет)</h3>
+                    <p>До перехода в QA разрабатывал и отлаживал программные модули (постпроцессоры ЧПУ), работал со
+                        сложными системами по строгим стандартам.</p>
+                </div>
+                <div class="card highlight-card">
+                    <h3>Инфраструктура и автоматизация</h3>
+                    <p>Самостоятельно разворачиваю окружения в Docker и Linux, читаю серверные логи, пишу автотесты API
+                        в Postman (JS).</p>
+                </div>
             </div>
+        </section>
 
-            <div class="role-block">
-              <div class="role-header">
-                <span class="role-title">Разработка программных модулей и инженерная база</span>
-                <span class="role-dates">До перехода в QA</span>
-              </div>
-              <ul class="exp-ul">
-                <li>Разрабатывал, отлаживал и проверял программные модули (постпроцессоры для станков с ЧПУ) по техническим требованиям, искал ошибки на граничных значениях до передачи кода на оборудование.</li>
-                <li>Работал со сложным инженерным ПО (CAD/CAM-комплексы, промышленное 3D-сканирование, координатно-измерительные машины) и оформлял документацию по стандартам ГОСТ/ЕСКД.</li>
-                <li>Настраивал и поддерживал сервер на Linux, контейнеры Docker, сетевое хранилище (NAS) и локальную сеть.</li>
-              </ul>
+        <!-- Навыки -->
+        <section id="skills">
+            <div class="container">
+                <h2 class="section-title">Ключевые навыки и технический стек</h2>
+                <p class="section-sub">Инструменты, с которыми я работаю на практике</p>
+
+                <div class="stack-grid">
+                    <div class="card">
+                        <h3>Тест-менеджмент и документация</h3>
+                        <div class="tags">
+                            <span class="tag">TestIT / TMS</span>
+                            <span class="tag">Яндекс Трекер</span>
+                            <span class="tag">Miro (Mindmap)</span>
+                            <span class="tag">Figma</span>
+                            <span class="tag">Тест-кейсы и тест-раны</span>
+                            <span class="tag">Техники тест-дизайна</span>
+                            <span class="tag">Анализ требований</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Виды тестирования</h3>
+                        <div class="tags">
+                            <span class="tag">Функциональное</span>
+                            <span class="tag">Интеграционное</span>
+                            <span class="tag">Регрессионное</span>
+                            <span class="tag">Smoke</span>
+                            <span class="tag">Кроссбраузерное</span>
+                            <span class="tag">UI и вёрстка (HTML/CSS)</span>
+                            <span class="tag">Авторизация, сессии и права доступа</span>
+                            <span class="tag">Mobile (PUSH, диплинки)</span>
+                            <span class="tag">E2E-автотесты (Cypress / JS)</span>
+                            <span class="tag">Нагрузочное (JMeter)</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>API и сетевое взаимодействие</h3>
+                        <div class="tags">
+                            <span class="tag">REST API</span>
+                            <span class="tag">SOAP (WSDL)</span>
+                            <span class="tag">WebSocket</span>
+                            <span class="tag">HTTP / HTTPS</span>
+                            <span class="tag">Postman (JS-автотесты, Mock Servers, cURL)</span>
+                            <span class="tag">Swagger (OpenAPI)</span>
+                            <span class="tag">SoapUI</span>
+                            <span class="tag">WireMock</span>
+                            <span class="tag">JSON / XML</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Отладка, логи и мониторинг</h3>
+                        <div class="tags">
+                            <span class="tag">Chrome DevTools</span>
+                            <span class="tag">Charles Proxy</span>
+                            <span class="tag">Breakpoints / Map Local</span>
+                            <span class="tag">Throttling</span>
+                            <span class="tag">Sentry</span>
+                            <span class="tag">Kibana</span>
+                            <span class="tag">Grafana</span>
+                            <span class="tag">Jaeger</span>
+                            <span class="tag">Яндекс Метрика</span>
+                        </div>
+                    </div>
+
+                    <div class="card stack-card-wide">
+                        <h3>Базы данных и инфраструктура</h3>
+                        <div class="tags">
+                            <span class="tag">SQL (CRUD, JOIN, GROUP BY)</span>
+                            <span class="tag">PostgreSQL (DBeaver)</span>
+                            <span class="tag">Metabase</span>
+                            <span class="tag">MongoDB Compass</span>
+                            <span class="tag">Apache Kafka</span>
+                            <span class="tag">Docker</span>
+                            <span class="tag">Linux Console</span>
+                            <span class="tag">Git / GitHub</span>
+                            <span class="tag">Agile</span>
+                            <span class="tag">GPT-нейросети</span>
+                        </div>
+                        <p style="margin-top: 14px;">Вне работы самостоятельно администрирую домашнюю серверную
+                            инфраструктуру: Linux, Docker-контейнеры, NAS-сервер и сетевое оборудование.</p>
+                    </div>
+                </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- Навыки -->
-    <section id="skills">
-      <div class="container">
-        <h2 class="section-title">Технический стек и навыки</h2>
-        <p class="section-sub">Инструменты, с которыми я работаю на практике</p>
+        <!-- Опыт работы -->
+        <section id="experience">
+            <div class="container">
+                <h2 class="section-title">Опыт работы</h2>
+                <p class="section-sub">Переход в тестирование внутри компании и сильная инженерная база</p>
 
-        <div class="stack-grid">
-          <div class="card">
-            <h3>Тестирование и документация</h3>
-            <div class="tags">
-              <span class="tag">Функциональное</span>
-              <span class="tag">Интеграционное</span>
-              <span class="tag">Регрессионное</span>
-              <span class="tag">Smoke</span>
-              <span class="tag">Кроссбраузерное</span>
-              <span class="tag">Верстка (HTML/CSS)</span>
-              <span class="tag">Mobile (PUSH, диплинки)</span>
-              <span class="tag">Техники тест-дизайна</span>
-              <span class="tag">TestIT</span>
-              <span class="tag">Miro</span>
-              <span class="tag">Яндекс Трекер</span>
-              <span class="tag">Figma</span>
+                <div class="exp-list">
+                    <div class="card">
+                        <div class="exp-header">
+                            <h3>ООО «Делкам-Самара-Д»</h3>
+                            <span class="exp-meta">Март 2022 — настоящее время</span>
+                        </div>
+                        <div class="exp-sub">Самара • Информационные технологии, разработка ПО • Внутренний переход в QA</div>
+
+                        <div class="role-block">
+                            <div class="role-header">
+                                <span class="role-title">QA-инженер (Manual / REST API / Web / Mobile)</span>
+                                <span class="role-dates">Декабрь 2023 — настоящее время</span>
+                            </div>
+                            <ul class="exp-ul">
+                                <li>Провожу функциональное, интеграционное, регрессионное, Smoke и кроссбраузерное
+                                    тестирование внутренних веб-сервисов, клиентского портала (B2B/B2C), внутренней CRM
+                                    и внешних интеграций.</li>
+                                <li>Создаю и поддерживаю тестовую документацию: задачи и баг-репорты в Яндекс
+                                    Трекере, подробные тест-кейсы в TestIT и чек-листы в Miro.</li>
+                                <li>Проверяю требования до начала разработки, авторизацию, сессии, права доступа,
+                                    вёрстку по макетам в Figma и мобильные сценарии (PUSH-уведомления, диплинки).</li>
+                                <li>Тестирую REST API, SOAP (WSDL) и WebSocket через Postman (коллекции, окружения,
+                                    Mock Servers, импорт cURL, JS-автотесты), Swagger и SoapUI.</li>
+                                <li>Локализую ошибки через Chrome DevTools (Elements, Console, Network, Application),
+                                    Charles Proxy (Breakpoints, Map Local, Map Remote, Throttling) и заглушки в WireMock.</li>
+                                <li>Проверяю данные через SQL в PostgreSQL (DBeaver, Metabase), работаю с MongoDB
+                                    Compass, Apache Kafka, Sentry, логами Kibana, Grafana, Jaeger, Linux, Docker и
+                                    Яндекс Метрикой; использую GPT для генерации тестовых данных и стендов.</li>
+                            </ul>
+                        </div>
+
+                        <div class="role-block">
+                            <div class="role-header">
+                                <span class="role-title">Инженер-программист</span>
+                                <span class="role-dates">Март 2022 — декабрь 2023</span>
+                            </div>
+                            <ul class="exp-ul">
+                                <li>Разрабатывал, отлаживал и проверял программные модули (постпроцессоры для станков с
+                                    ЧПУ) по техническим требованиям.</li>
+                                <li>Искал ошибки на граничных значениях и сложных сценариях до передачи кода на реальное
+                                    оборудование.</li>
+                                <li>Оформлял подробную техническую документацию по разработанным модулям.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
+        </section>
 
-          <div class="card">
-            <h3>API и отладка</h3>
-            <div class="tags">
-              <span class="tag">REST API</span>
-              <span class="tag">SOAP (WSDL)</span>
-              <span class="tag">WebSocket</span>
-              <span class="tag">HTTP / HTTPS</span>
-              <span class="tag">JSON / XML</span>
-              <span class="tag">Postman (JS, Mock Servers)</span>
-              <span class="tag">Swagger (OpenAPI)</span>
-              <span class="tag">SoapUI</span>
-              <span class="tag">WireMock</span>
-              <span class="tag">Chrome DevTools</span>
-              <span class="tag">Charles Proxy</span>
+        <!-- Практика и проекты на GitHub -->
+        <section id="projects">
+            <div class="container">
+                <h2 class="section-title">Практика и проекты на GitHub</h2>
+                <p class="section-sub">Публичные QA-стенды, автотесты и инструменты для генерации тестовых данных</p>
+
+                <div class="grid-3">
+                    <div class="card project-card">
+                        <span class="cert-year">Docker • API-лаборатория</span>
+                        <h3>QA Kit — лаборатория для тестирования API</h3>
+                        <p>Локальный Docker Compose стенд с REST, GraphQL, SOAP, WebSocket, gRPC, очередями Kafka,
+                            PostgreSQL и мониторингом (Kibana, Grafana, Sentry).</p>
+                        <a href="https://github.com/alekskobelev/qa_kit" target="_blank" rel="noopener noreferrer"
+                            class="project-link">Открыть qa_kit →</a>
+                    </div>
+
+                    <div class="card project-card">
+                        <span class="cert-year">JavaScript • Cypress</span>
+                        <h3>UI-автотесты на Cypress</h3>
+                        <p>Практика UI-автотестирования на JavaScript с вынесенными локаторами: сценарии авторизации,
+                            валидации форм и восстановления пароля.</p>
+                        <a href="https://github.com/alekskobelev/autotesting_JavaScript_Cypress" target="_blank"
+                            rel="noopener noreferrer" class="project-link">Открыть репозиторий →</a>
+                    </div>
+
+                    <div class="card project-card">
+                        <span class="cert-year">Python • QA-инструмент</span>
+                        <h3>Генератор тестовых пользователей</h3>
+                        <p>Telegram-бот на Python (Faker, unittest) для генерации наборов синтетических пользователей и
+                            выгрузки тестовых данных в JSON.</p>
+                        <a href="https://github.com/alekskobelev/tets_users" target="_blank" rel="noopener noreferrer"
+                            class="project-link">Открыть репозиторий →</a>
+                    </div>
+                </div>
+
+                <p class="projects-note">Рабочие проекты находятся в закрытом корпоративном контуре — в публичном
+                    профиле <a href="https://github.com/alekskobelev" target="_blank" rel="noopener noreferrer"
+                        style="color: var(--blue); font-weight: 600;">github.com/alekskobelev</a> размещены личные
+                    обезличенные стенды и учебные репозитории.</p>
             </div>
-          </div>
+        </section>
 
-          <div class="card">
-            <h3>Базы данных, логи и инфраструктура</h3>
-            <div class="tags">
-              <span class="tag">SQL (SELECT, JOIN, GROUP BY)</span>
-              <span class="tag">PostgreSQL (DBeaver)</span>
-              <span class="tag">Metabase</span>
-              <span class="tag">MongoDB Compass</span>
-              <span class="tag">Apache Kafka</span>
-              <span class="tag">Sentry</span>
-              <span class="tag">Kibana</span>
-              <span class="tag">Grafana</span>
-              <span class="tag">Jaeger</span>
-              <span class="tag">Docker</span>
-              <span class="tag">Linux Console</span>
-              <span class="tag">Git / GitHub</span>
-              <span class="tag">Яндекс Метрика</span>
-              <span class="tag">Agile</span>
-              <span class="tag">GPT (данные и стенды)</span>
+        <!-- Образование и курсы -->
+        <section id="education">
+            <div class="container">
+                <h2 class="section-title">Образование и курсы</h2>
+                <p class="section-sub">Высшее техническое образование и повышение квалификации</p>
+
+                <div class="cert-grid">
+                    <div class="card">
+                        <span class="cert-year">2011 • Высшее</span>
+                        <h3>Филиал СамГТУ (г. Сызрань)</h3>
+                        <p>Очно-заочное отделение • Автоматизация технологических процессов и производств (Компьютерные
+                            системы управления в производстве и бизнесе).</p>
+                    </div>
+
+                    <div class="card">
+                        <span class="cert-year">2016–2025 • Курсы</span>
+                        <h3>Повышение квалификации</h3>
+                        <p><strong>GeekBrains:</strong> «Git — контроль версий» (2025), «Компьютерная грамотность»
+                            (2025), «Основы программирования» (2016). <strong>Skillbox Holding:</strong> «Основы Figma»
+                            (2025).</p>
+                    </div>
+                </div>
+                <p class="projects-note"><strong>Знание языков:</strong> Русский — родной • Английский — B1 (Средний)</p>
             </div>
-          </div>
+        </section>
+
+        <!-- Контакты -->
+        <section id="contacts">
+            <div class="container">
+                <div class="contacts-box">
+                    <div>
+                        <h2>Давайте обсудим задачи</h2>
+                        <p>Москва (готов к переезду в Санкт-Петербург и командировкам). Предпочитаемый способ связи —
+                            телефон или Telegram.</p>
+                    </div>
+                    <div class="contact-links">
+                        <a href="https://t.me/alek_skobelev" target="_blank" rel="noopener noreferrer"
+                            class="btn btn-primary">Telegram: @alek_skobelev</a>
+                        <a href="tel:+79874425705" class="btn btn-outline">+7 (987) 442-57-05</a>
+                        <a href="mailto:alekskobelev@mail.ru" class="btn btn-outline">alekskobelev@mail.ru</a>
+                        <a href="https://github.com/alekskobelev" target="_blank" rel="noopener noreferrer"
+                            class="btn btn-outline">GitHub</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            © 2026 Александр Скобелев • QA-инженер
         </div>
-      </div>
-    </section>
-
-    <!-- Образование и публикации -->
-    <section id="education">
-      <div class="container">
-        <h2 class="section-title">Образование и публикации</h2>
-        <p class="section-sub">Высшее техническое образование, профильные сертификаты и практические материалы</p>
-
-        <div class="cert-grid">
-          <div class="card">
-            <span class="cert-year">2011 • Высшее</span>
-            <h3>Филиал СамГТУ (г. Сызрань)</h3>
-            <p>Автоматизация технологических процессов и производств (Компьютерные системы управления в производстве и бизнесе).</p>
-          </div>
-
-          <div class="card">
-            <span class="cert-year">Сертификаты</span>
-            <h3>GeekBrains — Технические программы</h3>
-            <p>Успешно пройдены программы: «Git», «Figma», «Основы программирования», «Компьютерная грамотность».</p>
-          </div>
-        </div>
-
-        <div class="card pub-card">
-          <div>
-            <span class="cert-year">Публикация на VC.ru</span>
-            <h3>Mock-серверы в Postman: как тестировать фронтенд до готовности бэкенда</h3>
-            <p>Практический разбор контрактов API, подключения интерфейса к заглушкам, настройки CORS и выбора между Postman Mock, Charles Proxy и WireMock.</p>
-          </div>
-          <a href="https://vc.ru/services/3282336-mock-server-postman-testirovanie-interfeysa" target="_blank" rel="noopener" class="pub-link">Читать статью →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- О себе -->
-    <section id="about" style="padding-top: 0;">
-      <div class="container">
-        <h2 class="section-title">О себе</h2>
-        <div class="about-card">
-          <div class="lang-line">Языки: Русский — родной • Английский — B1 (Средний)</div>
-          Нравится разбираться, как устроены сложные системы. Спокойно отношусь к фразе «у меня на компьютере всё работает» — просто приношу логи и скриншоты. В свободное время стою на воротах в мини-футболе, поэтому защищать продукт от багов на последнем рубеже для меня привычное дело. Отдыхаю от экрана за настольными играми с семьей. В работе ценю здравый смысл и нормальный диалог с командой.
-        </div>
-      </div>
-    </section>
-
-    <!-- Контакты -->
-    <section id="contacts">
-      <div class="container">
-        <div class="contacts-box">
-          <div>
-            <h2>Давайте обсудим задачи</h2>
-            <p>На связи в Telegram, по телефону и почте. Готов к собеседованию и тестовому заданию.</p>
-          </div>
-          <div class="contact-links">
-            <a href="https://t.me/alek_skobelev" target="_blank" rel="noopener" class="btn btn-primary">Telegram: @alek_skobelev</a>
-            <a href="tel:+79874425705" class="btn btn-outline">+7 (987) 442-57-05</a>
-            <a href="mailto:alekskobelev@mail.ru" class="btn btn-outline">alekskobelev@mail.ru</a>
-            <a href="https://github.com/alekskobelev" target="_blank" rel="noopener" class="btn btn-outline">GitHub</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      © 2026 Александр Скобелев • QA-инженер
-    </div>
-  </footer>
+    </footer>
 
 </body>
+
 </html>
