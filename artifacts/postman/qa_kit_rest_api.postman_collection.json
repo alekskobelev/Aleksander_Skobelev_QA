@@ -1,0 +1,576 @@
+{
+  "info": {
+    "_postman_id": "a7c2e9f0-4b83-4d15-9a6e-12f34c56d789",
+    "name": "QA Kit — REST API Regression & Contract Checks",
+    "description": "Коллекция проверок REST API для локального Docker-стенда QA Kit (https://github.com/alekskobelev/qa_kit). Охватывает health-check, каталог с проверкой заголовков пагинации, полный жизненный цикл заказа, сценарий отмены и негативные/граничные проверки (400, 404, 422).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Health & Catalog",
+      "item": [
+        {
+          "name": "GET /health — API и PostgreSQL доступны",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('status === ok', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('status', 'ok');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "GET /customers — список и заголовки пагинации",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Заголовки пагинации присутствуют и валидны', function () {",
+                  "    ['X-Total-Count', 'X-Page', 'X-Per-Page', 'X-Total-Pages'].forEach(function (h) {",
+                  "        pm.response.to.have.header(h);",
+                  "        pm.expect(Number(pm.response.headers.get(h))).to.be.at.least(0);",
+                  "    });",
+                  "    pm.expect(pm.response.headers.get('X-Page')).to.eql('1');",
+                  "    pm.expect(pm.response.headers.get('X-Per-Page')).to.eql('10');",
+                  "});",
+                  "pm.test('Тело — массив клиентов с обязательными полями', function () {",
+                  "    const list = pm.response.json();",
+                  "    pm.expect(list).to.be.an('array');",
+                  "    pm.expect(list.length).to.be.at.most(10);",
+                  "    if (list.length > 0) {",
+                  "        pm.expect(list[0]).to.include.all.keys('id', 'name', 'email', 'city', 'segment');",
+                  "        pm.environment.set('customerId', String(list[0].id));",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers?page=1&per_page=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products — каталог товаров и контракт цены",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Заголовки пагинации корректны', function () {",
+                  "    ['X-Total-Count', 'X-Page', 'X-Per-Page', 'X-Total-Pages'].forEach(function (h) {",
+                  "        pm.response.to.have.header(h);",
+                  "    });",
+                  "});",
+                  "pm.test('Поля товара и неотрицательная цена', function () {",
+                  "    const list = pm.response.json();",
+                  "    pm.expect(list).to.be.an('array');",
+                  "    if (list.length > 0) {",
+                  "        const p = list[0];",
+                  "        pm.expect(p).to.include.all.keys('id', 'sku', 'title', 'category', 'price');",
+                  "        pm.expect(Number(p.price)).to.be.at.least(0);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?page=1&per_page=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "10" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Orders Lifecycle (Happy Path)",
+      "item": [
+        {
+          "name": "POST /orders — создание заказа",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "if (!pm.environment.get('customerId')) {",
+                  "    pm.environment.set('customerId', '1');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Заказ создан с дефолтными полями', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.all.keys('id', 'customer', 'status', 'customer_id', 'total_amount', 'currency', 'comment');",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.expect(body.customer).to.eql('QA Smoke Client');",
+                  "    pm.expect(body.status).to.eql('created');",
+                  "    pm.expect(body.currency).to.eql('RUB');",
+                  "    pm.expect(Number(body.total_amount)).to.eql(0);",
+                  "    pm.environment.set('orderId', String(body.id));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": \"QA Smoke Client\",\n  \"customer_id\": {{customerId}},\n  \"comment\": \"Postman regression run\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            }
+          }
+        },
+        {
+          "name": "GET /orders/:id — проверка сохранения заказа",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Данные совпадают с созданным заказом', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.eql(Number(pm.environment.get('orderId')));",
+                  "    pm.expect(body.status).to.eql('created');",
+                  "    pm.expect(body.comment).to.eql('Postman regression run');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}"]
+            }
+          }
+        },
+        {
+          "name": "GET /orders?status=created — фильтр по статусу",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Все записи имеют status === created', function () {",
+                  "    const list = pm.response.json();",
+                  "    pm.expect(list).to.be.an('array');",
+                  "    list.forEach(function (item) {",
+                  "        pm.expect(item.status).to.eql('created');",
+                  "    });",
+                  "});",
+                  "pm.test('Заголовок X-Total-Pages >= 1', function () {",
+                  "    pm.expect(Number(pm.response.headers.get('X-Total-Pages'))).to.be.at.least(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?page=1&per_page=50&status=created",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "50" },
+                { "key": "status", "value": "created" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:id/pay — created → paid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Статус изменился на paid', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('paid');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/pay",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}", "pay"]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:id/ship — paid → shipped",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Статус изменился на shipped', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('shipped');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/ship",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}", "ship"]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:id/deliver — shipped → delivered",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Статус изменился на delivered', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('delivered');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/deliver",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}", "deliver"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Cancel Flow",
+      "item": [
+        {
+          "name": "POST /orders — минимальное тело запроса",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Опциональные поля равны null, статус created', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('created');",
+                  "    pm.expect(body.customer_id).to.be.null;",
+                  "    pm.expect(body.comment).to.be.null;",
+                  "    pm.environment.set('cancelOrderId', String(body.id));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": \"QA Cancel Flow\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:id/cancel — created → cancelled",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Статус изменился на cancelled', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('cancelled');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{cancelOrderId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{cancelOrderId}}", "cancel"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Negative & Boundary Checks",
+      "item": [
+        {
+          "name": "POST /orders — без обязательного customer (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Ошибка валидации ссылается на customer', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.detail).to.be.an('array');",
+                  "    const loc = body.detail.map(function (d) { return (d.loc || []).join('.'); });",
+                  "    pm.expect(loc.join(',')).to.include('customer');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"missing customer\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            }
+          }
+        },
+        {
+          "name": "GET /orders?per_page=501 — превышение максимума (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('detail содержит per_page', function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json().detail)).to.include('per_page');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?per_page=501",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "per_page", "value": "501" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /orders/:invalidId — заказ не найден (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Точный текст ошибки', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('detail', 'Order not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{invalidOrderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{invalidOrderId}}"]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:id/pay — запрещённый переход delivered → paid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Точное сообщение о недопустимом переходе', function () {",
+                  "    pm.expect(pm.response.json().detail).to.eql(\"Cannot change status from 'delivered' to 'paid'\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/pay",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}", "pay"]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:id/ship — запрещённый переход cancelled → shipped (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Точное сообщение о недопустимом переходе', function () {",
+                  "    pm.expect(pm.response.json().detail).to.eql(\"Cannot change status from 'cancelled' to 'shipped'\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{cancelOrderId}}/ship",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{cancelOrderId}}", "ship"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

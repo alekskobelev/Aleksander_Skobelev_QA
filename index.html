@@ -12,12 +12,12 @@
     <meta property="og:title" content="Александр Скобелев — QA-инженер" />
     <meta property="og:description"
         content="Тестирование веб-сервисов, мобильных приложений и API (REST/SOAP, WebSocket). SQL, Postman, Cypress, Sentry, Charles Proxy, Docker, Linux." />
-    <meta property="og:image" content="https://alekskobelev.github.io/Aleksander_Skobelev_QA/logo.png" />
-    <meta property="og:image:width" content="378" />
-    <meta property="og:image:height" content="378" />
+    <meta property="og:image" content="https://alekskobelev.github.io/Aleksander_Skobelev_QA/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Александр Скобелев — QA-инженер" />
     <meta property="og:locale" content="ru_RU" />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://alekskobelev.github.io/Aleksander_Skobelev_QA/" />
     <meta name="theme-color" content="#1B2A4A" />
     <link rel="icon" type="image/svg+xml"
@@ -84,6 +84,25 @@
             clip: rect(0, 0, 0, 0);
             white-space: nowrap;
             border: 0;
+        }
+
+        .skip-link {
+            position: fixed;
+            top: -100px;
+            left: 16px;
+            z-index: 200;
+            background: var(--blue);
+            color: #FFFFFF;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+            transition: top 0.15s ease;
+        }
+
+        .skip-link:focus {
+            top: 12px;
         }
 
         .infra-note {
@@ -470,6 +489,60 @@
             color: var(--muted);
         }
 
+        .artifacts-banner {
+            margin-top: 18px;
+            background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%);
+            border: 1px solid #BFDBFE;
+            border-left: 4px solid var(--blue);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .artifacts-banner h3 {
+            font-size: 16.5px;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .artifacts-banner p {
+            font-size: 14px;
+            color: var(--muted);
+            max-width: 650px;
+        }
+
+        .artifacts-banner .btn-primary {
+            white-space: nowrap;
+        }
+
+        .about-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--blue);
+            border-radius: var(--radius);
+            padding: 24px 26px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px 28px;
+        }
+
+        .about-item {
+            font-size: 14.5px;
+            color: var(--text);
+        }
+
+        .about-item strong {
+            display: block;
+            color: var(--navy);
+            font-size: 14.5px;
+            margin-bottom: 3px;
+        }
+
         .cert-year {
             display: inline-block;
             font-size: 12.5px;
@@ -556,7 +629,7 @@
         footer {
             text-align: center;
             padding: 28px 0;
-            color: #64748B;
+            color: var(--muted);
             font-size: 13.5px;
             border-top: 1px solid var(--border);
         }
@@ -584,7 +657,8 @@
 
             .grid-3,
             .stack-grid,
-            .cert-grid {
+            .cert-grid,
+            .about-card {
                 grid-template-columns: 1fr;
             }
 
@@ -718,10 +792,32 @@
                 padding-bottom: 6px;
             }
 
-            .grid-3,
-            .stack-grid,
-            .cert-grid {
+            .grid-3 {
+                grid-template-columns: repeat(3, 1fr);
                 gap: 10px;
+            }
+
+            .stack-grid,
+            .cert-grid,
+            .about-card {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .stack-card-wide {
+                grid-column: span 2;
+            }
+
+            .artifacts-banner {
+                background: #F8FAFC;
+                border-color: #CBD5E1;
+                padding: 10px 14px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .artifacts-banner .btn {
+                display: none !important;
             }
 
             .card,
@@ -777,6 +873,8 @@
 
 <body>
 
+    <a href="#top" class="skip-link">Перейти к содержимому</a>
+
     <header>
         <div class="container nav">
             <a href="#top" class="logo">
@@ -800,7 +898,7 @@
                 <div>
                     <div class="status-pill">
                         <span class="status-dot" aria-hidden="true"></span>
-                        Москва, м. Измайловская • Полная занятость • Удалённо / гибрид / офис
+                        Москва, м. Измайловская (готов к переезду в СПб) • Полная занятость • Удалённо / гибрид / офис
                     </div>
                     <h1>Александр Скобелев</h1>
                     <div class="hero-role">QA-инженер • Manual • REST / SOAP API • Web • Mobile</div>
@@ -830,21 +928,21 @@
             <div class="container">
                 <h2 class="sr-only">Ключевые преимущества</h2>
                 <div class="grid-3">
-                <div class="card highlight-card">
-                    <h3>Опыт в QA — более 3 лет</h3>
-                    <p>Тестирование внутренних веб-сервисов, клиентского портала (B2B/B2C), внутренней CRM и внешних
-                        интеграций: Web, Mobile, API, SQL и логи.</p>
-                </div>
-                <div class="card highlight-card">
-                    <h3>Инженерный бэкграунд (5+ лет)</h3>
-                    <p>До перехода в QA разрабатывал и отлаживал программные модули (постпроцессоры ЧПУ), работал со
-                        сложными системами по строгим стандартам.</p>
-                </div>
-                <div class="card highlight-card">
-                    <h3>Инфраструктура и автоматизация</h3>
-                    <p>Самостоятельно разворачиваю окружения в Docker и Linux, читаю серверные логи, пишу автотесты API
-                        в Postman (JS).</p>
-                </div>
+                    <div class="card highlight-card">
+                        <h3>Опыт в QA — более 3 лет</h3>
+                        <p>Тестирование внутренних веб-сервисов, клиентского портала (B2B/B2C), внутренней CRM и внешних
+                            интеграций: Web, Mobile, API, SQL и логи.</p>
+                    </div>
+                    <div class="card highlight-card">
+                        <h3>Инженерный бэкграунд (5+ лет)</h3>
+                        <p>До перехода в QA разрабатывал и отлаживал программные модули (постпроцессоры ЧПУ), работал со
+                            сложными системами по строгим стандартам.</p>
+                    </div>
+                    <div class="card highlight-card">
+                        <h3>Инфраструктура и автоматизация</h3>
+                        <p>Самостоятельно разворачиваю окружения в Docker и Linux, читаю серверные логи, пишу автотесты API
+                            в Postman (JS).</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1004,8 +1102,9 @@
                     <div class="card project-card">
                         <span class="cert-year">Docker • API-лаборатория</span>
                         <h3>QA Kit — лаборатория для тестирования API</h3>
-                        <p>Локальный Docker Compose стенд с REST, GraphQL, SOAP, WebSocket, gRPC, очередями Kafka,
-                            PostgreSQL и мониторингом (Kibana, Grafana, Sentry).</p>
+                        <p>Адаптированный учебный Docker Compose стенд (исходник Ю. Горшковой, доработка и документация
+                            в текущей редакции) с REST, GraphQL, SOAP, WebSocket, gRPC, Kafka, PostgreSQL и мониторингом
+                            (Kibana, Grafana, Sentry).</p>
                         <a href="https://github.com/alekskobelev/qa_kit" target="_blank" rel="noopener noreferrer"
                             class="project-link">Открыть qa_kit <span aria-hidden="true">→</span></a>
                     </div>
@@ -1027,6 +1126,16 @@
                         <a href="https://github.com/alekskobelev/test_users" target="_blank" rel="noopener noreferrer"
                             class="project-link">Открыть репозиторий <span aria-hidden="true">→</span></a>
                     </div>
+                </div>
+
+                <div class="artifacts-banner">
+                    <div>
+                        <h3>Примеры QA-артефактов: баг-репорт, тест-кейсы и Postman-коллекция</h3>
+                        <p>Можно посмотреть прямо на сайте и скачать Postman-коллекцию с 16 запросами и JS-проверками
+                            под реальный REST API стенда QA Kit (плюс обезличенные баг-репорт, матрицу тест-кейсов и
+                            Smoke-чек-лист).</p>
+                    </div>
+                    <a href="artifacts/index.html" class="btn btn-primary">Открыть артефакты <span aria-hidden="true">→</span></a>
                 </div>
 
                 <p class="projects-note">Рабочие проекты находятся в закрытом корпоративном контуре — в публичном
@@ -1061,6 +1170,27 @@
             </div>
         </section>
 
+        <!-- О себе -->
+        <section id="about">
+            <div class="container">
+                <h2 class="section-title">О себе</h2>
+                <p class="section-sub">Немного о подходе к работе и жизни вне экрана</p>
+                <div class="about-card">
+                    <div class="about-item">
+                        <strong>Как работаю со сложными задачами</strong>
+                        Нравится разбираться, как устроены сложные системы. Спокойно отношусь к фразе «у меня на
+                        компьютере всё работает» — просто приношу логи и скриншоты.
+                    </div>
+                    <div class="about-item">
+                        <strong>Вне работы и в команде</strong>
+                        В свободное время стою на воротах в мини-футболе, поэтому защищать продукт от багов на
+                        последнем рубеже для меня привычное дело. Отдыхаю от экрана за настольными играми с семьёй.
+                        В работе ценю здравый смысл и нормальный диалог с командой.
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Контакты -->
         <section id="contacts">
             <div class="container">
@@ -1088,6 +1218,7 @@
                                 aria-label="Скопировать email alekskobelev@mail.ru">Копировать email</button>
                             <button type="button" class="btn-util" id="printBtn"
                                 aria-label="Распечатать страницу или сохранить в PDF">Печать / PDF</button>
+                            <span id="copyStatus" class="sr-only" aria-live="polite"></span>
                         </div>
                     </div>
                 </div>
@@ -1126,6 +1257,7 @@
                 });
             }
 
+            var copyStatus = document.getElementById('copyStatus');
             document.querySelectorAll('[data-copy]').forEach(function (btn) {
                 var defaultLabel = btn.textContent;
                 var timer = null;
@@ -1134,16 +1266,20 @@
                     copyText(value).then(function () {
                         btn.textContent = 'Скопировано';
                         btn.classList.add('is-copied');
+                        if (copyStatus) copyStatus.textContent = 'Скопировано в буфер обмена: ' + value;
                         if (timer) clearTimeout(timer);
                         timer = setTimeout(function () {
                             btn.textContent = defaultLabel;
                             btn.classList.remove('is-copied');
+                            if (copyStatus) copyStatus.textContent = '';
                         }, 1800);
                     }).catch(function () {
                         btn.textContent = 'Не удалось скопировать';
+                        if (copyStatus) copyStatus.textContent = 'Не удалось скопировать';
                         if (timer) clearTimeout(timer);
                         timer = setTimeout(function () {
                             btn.textContent = defaultLabel;
+                            if (copyStatus) copyStatus.textContent = '';
                         }, 2000);
                     });
                 });

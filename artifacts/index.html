@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QA-артефакты — Александр Скобелев</title>
+    <meta name="description"
+        content="Примеры обезличенного баг-репорта, тест-кейсов, Smoke-чек-листа и Postman-коллекции для REST API стенда QA Kit." />
+    <meta name="theme-color" content="#1B2A4A" />
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232B6CB0'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='28' font-weight='700'%3E%D0%90%D0%A1%3C/text%3E%3C/svg%3E" />
+    <style>
+        :root {
+            --navy: #1B2A4A;
+            --blue: #2B6CB0;
+            --blue-soft: #93C5FD;
+            --bg: #F8FAFC;
+            --card: #FFFFFF;
+            --text: #1E293B;
+            --muted: #475569;
+            --border: #E2E8F0;
+            --radius: 14px;
+            --code-bg: #0F172A;
+            --code-text: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 3px;
+            border-radius: 6px;
+        }
+
+        header a:focus-visible,
+        .hero a:focus-visible {
+            outline: 2px solid var(--blue-soft);
+            outline-offset: 3px;
+        }
+
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: rgba(27, 42, 74, 0.96);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 64px;
+            padding: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 15.5px;
+        }
+
+        .logo-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--blue);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 18px;
+            font-size: 14px;
+            color: #CBD5E1;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--navy) 0%, #0F172A 100%);
+            color: #fff;
+            padding: 46px 0 48px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #CBD5E1;
+            max-width: 720px;
+            font-size: 15.5px;
+            margin-bottom: 22px;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #2563EB;
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        section {
+            padding: 42px 0 12px;
+            scroll-margin-top: 84px;
+        }
+
+        section:last-of-type {
+            padding-bottom: 56px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            color: var(--navy);
+            margin-bottom: 6px;
+        }
+
+        .section-sub {
+            color: var(--muted);
+            font-size: 14.5px;
+            margin-bottom: 18px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+
+        .card h3 {
+            font-size: 17px;
+            color: var(--navy);
+            margin-bottom: 10px;
+        }
+
+        .card h4 {
+            font-size: 14.5px;
+            color: var(--navy);
+            margin: 18px 0 8px;
+        }
+
+        .card p,
+        .card li {
+            font-size: 14.3px;
+            color: var(--text);
+        }
+
+        .card ul,
+        .card ol {
+            padding-left: 20px;
+        }
+
+        .card li {
+            margin-bottom: 5px;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 6px;
+            background: #EFF6FF;
+            color: var(--blue);
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+
+        .badge-crit {
+            background: #FEF2F2;
+            color: #B91C1C;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px 20px;
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin: 12px 0 16px;
+            font-size: 13.8px;
+        }
+
+        .meta-label {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 14px 16px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12.8px;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.9em;
+            background: #EFF6FF;
+            color: #1E40AF;
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            min-width: 680px;
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid var(--border);
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #F1F5F9;
+            color: var(--navy);
+            font-weight: 700;
+        }
+
+        td:first-child,
+        th:first-child {
+            white-space: nowrap;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .checklist {
+            list-style: none;
+            padding-left: 0 !important;
+            margin-top: 8px;
+        }
+
+        .checklist li {
+            padding: 5px 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .checklist li:last-child {
+            border-bottom: none;
+        }
+
+        .inline-link {
+            color: var(--blue);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .note {
+            margin-top: 14px;
+            font-size: 13.5px;
+            color: var(--muted);
+        }
+
+        footer {
+            text-align: center;
+            padding: 26px 0;
+            color: var(--muted);
+            font-size: 13.5px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 720px) {
+            .nav-links {
+                width: 100%;
+                justify-content: space-between;
+                gap: 8px;
+                font-size: 12.5px;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scrollbar-width: none;
+                padding-top: 4px;
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+            }
+
+            .nav-links::-webkit-scrollbar {
+                display: none;
+            }
+
+            .nav-links a {
+                white-space: nowrap;
+            }
+
+            .meta-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 26px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            section {
+                scroll-margin-top: 104px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container nav">
+            <a href="../index.html" class="logo">
+                <span class="logo-badge" aria-hidden="true">АС</span>
+                <span>← На сайт-визитку</span>
+            </a>
+            <nav class="nav-links" aria-label="Навигация по артефактам">
+                <a href="#postman">Postman</a>
+                <a href="#bug-report">Баг-репорт</a>
+                <a href="#test-cases">Тест-кейсы</a>
+                <a href="#checklist">Чек-лист</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h1>Примеры QA-артефактов</h1>
+                <p>
+                    Реальная Postman-коллекция с JS-проверками для локального Docker-стенда
+                    <strong>QA Kit</strong>, а также обезличенные примеры баг-репорта, тест-кейсов и
+                    предрелизного Smoke-чек-листа (коммерческие данные и проекты под NDA не публикуются).
+                </p>
+                <div class="btn-row">
+                    <a href="postman/qa_kit_rest_api.postman_collection.json" download class="btn btn-primary">
+                        Скачать Postman-коллекцию (.json)
+                    </a>
+                    <a href="postman/qa_kit_local.postman_environment.json" download class="btn btn-outline">
+                        Скачать окружение (.json)
+                    </a>
+                    <a href="https://github.com/alekskobelev/Aleksander_Skobelev_QA/tree/master/artifacts" target="_blank"
+                        rel="noopener noreferrer" class="btn btn-outline">Открыть папку на GitHub</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="postman">
+            <div class="container">
+                <h2 class="section-title">1. Postman-коллекция для REST API (QA Kit)</h2>
+                <p class="section-sub">
+                    Составлена по фактическому контракту FastAPI-сервиса из
+                    <a href="https://github.com/alekskobelev/qa_kit" target="_blank" rel="noopener noreferrer"
+                        class="inline-link">alekskobelev/qa_kit</a>: 16 запросов в 4 папках с
+                    <code>pm.test(...)</code> проверками статус-кодов, полей, заголовков пагинации и
+                    цепочкой переменных (<code>customerId</code>, <code>orderId</code>, <code>cancelOrderId</code>).
+                </p>
+                <div class="card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Группа</th>
+                                    <th>Запросы</th>
+                                    <th>Что проверяют JS-assertions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>01. Health &amp; Catalog</strong></td>
+                                    <td><code>GET /health</code>, <code>GET /customers</code>, <code>GET /products</code></td>
+                                    <td>HTTP 200, время ответа &lt; 1000 мс, <code>status: "ok"</code>, заголовки <code>X-Total-Count</code> / <code>X-Page</code> / <code>X-Per-Page</code> / <code>X-Total-Pages</code>, поля и неотрицательная цена</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>02. Orders Lifecycle</strong></td>
+                                    <td><code>POST /orders</code>, <code>GET /orders/:id</code>, <code>GET /orders?status=created</code>, <code>/pay</code>, <code>/ship</code>, <code>/deliver</code></td>
+                                    <td>Дефолтные поля (<code>status: "created"</code>, <code>currency: "RUB"</code>, <code>total_amount: 0</code>), сохранение, фильтр по статусу, последовательность переходов <code>created → paid → shipped → delivered</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>03. Cancel Flow</strong></td>
+                                    <td><code>POST /orders</code> (min body), <code>POST /orders/:id/cancel</code></td>
+                                    <td>Опциональные поля равны <code>null</code>, переход <code>created → cancelled</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>04. Negative &amp; Boundary</strong></td>
+                                    <td>Пустой <code>customer</code>, <code>per_page=501</code>, несуществующий ID, <code>delivered → paid</code>, <code>cancelled → shipped</code></td>
+                                    <td>Точные коды <code>422</code>, <code>404</code> (<code>Order not found</code>), <code>400</code> с сообщением о запрещённом переходе статуса</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h4>Пример проверки пагинации и сохранения переменной из коллекции</h4>
+                    <pre><code>pm.test('Заголовки пагинации присутствуют и валидны', function () {
+    ['X-Total-Count', 'X-Page', 'X-Per-Page', 'X-Total-Pages'].forEach(function (h) {
+        pm.response.to.have.header(h);
+        pm.expect(Number(pm.response.headers.get(h))).to.be.at.least(0);
+    });
+    pm.expect(pm.response.headers.get('X-Page')).to.eql('1');
+    pm.expect(pm.response.headers.get('X-Per-Page')).to.eql('10');
+});</code></pre>
+
+                    <h4>Запуск через Newman (CLI)</h4>
+                    <pre><code>npx newman run artifacts/postman/qa_kit_rest_api.postman_collection.json \
+  -e artifacts/postman/qa_kit_local.postman_environment.json</code></pre>
+                    <p class="note">
+                        Исходный Markdown: <a href="README.md" class="inline-link">artifacts/README.md</a>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="bug-report">
+            <div class="container">
+                <h2 class="section-title">2. Пример обезличенного баг-репорта</h2>
+                <p class="section-sub">Формат оформления дефектов, с которым удобно работать разработчикам</p>
+                <div class="card">
+                    <div>
+                        <span class="badge badge-crit">Critical / High</span>
+                        <span class="badge">BUG-1042</span>
+                        <span class="badge">B2B-портал / API / CRM</span>
+                    </div>
+                    <h3>Повторное нажатие «Оплатить» при задержке сети отправляет дубликат события оплаты и переводит заказ в 500</h3>
+                    <div class="meta-grid">
+                        <div><span class="meta-label">Окружение:</span> Stage (<code>portal.example.test</code>), Chrome 131, Charles Proxy (Slow 3G)</div>
+                        <div><span class="meta-label">Воспроизводимость:</span> 5 из 5 попыток</div>
+                    </div>
+
+                    <h4>Предусловия и шаги</h4>
+                    <ol>
+                        <li>Авторизован пользователь <code>b2b_manager</code>; создан заказ <code>#ORD-4821</code> (<code>status: created</code>, 45 000 RUB).</li>
+                        <li>В Charles Proxy включён Slow 3G throttling (~1500 мс задержки на <code>POST /api/v1/orders/{id}/pay</code>).</li>
+                        <li>Дважды нажать «Оплатить заказ» с интервалом 300–500 мс, не дожидаясь ответа.</li>
+                        <li>Проверить DevTools Network, таблицу <code>order_events</code> в PostgreSQL и логи/Sentry.</li>
+                    </ol>
+
+                    <h4>Фактический vs Ожидаемый результат</h4>
+                    <ul>
+                        <li><strong>Факт:</strong> кнопка не блокируется; уходят 2 параллельных <code>POST /pay</code> без <code>Idempotency-Key</code>. Первый возвращает <code>200 OK</code>, второй попадает в race condition и отдаёт <code>500 Internal Server Error</code> — в UI показана ошибка при фактически оплаченном заказе.</li>
+                        <li><strong>Ожидание:</strong> блокировка кнопки на время запроса на клиенте + транзакционная проверка/<code>Idempotency-Key</code> на бэкенде (контролируемый <code>200/400/409</code> без дублирующего события).</li>
+                    </ul>
+
+                    <h4>Доказательства (обезличенные)</h4>
+                    <pre><code>POST /api/v1/orders/4821/pay HTTP/1.1  ->  200 OK  (1480 ms)  {"id":4821,"status":"paid"}
+POST /api/v1/orders/4821/pay HTTP/1.1  ->  500 Internal Server Error  (1512 ms)  trace_id=9f3c...a21
+
+-- PostgreSQL:
+SELECT order_id, type, status, created_at FROM order_events WHERE order_id = 4821 ORDER BY created_at;
+-- Факт: 2 записи order_status_changed (paid) с разницей 31 мс.</code></pre>
+                    <p class="note">
+                        Полная Markdown-версия: <a href="bug-report-example.md" class="inline-link">artifacts/bug-report-example.md</a>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="test-cases">
+            <div class="container">
+                <h2 class="section-title">3. Матрица тест-кейсов (обезличенные примеры)</h2>
+                <p class="section-sub">Позитивные, негативные, граничные, интеграционные и mobile-сценарии</p>
+                <div class="card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Тип</th>
+                                    <th>Сценарий</th>
+                                    <th>Ожидаемый результат</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>TC-01</strong></td>
+                                    <td>Positive / API</td>
+                                    <td>Создание заказа (<code>POST /orders</code>) с полным телом</td>
+                                    <td><code>200</code>, <code>status="created"</code>, <code>RUB</code>, запись в БД и событие <code>order_created</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>TC-02</strong></td>
+                                    <td>Positive / Lifecycle</td>
+                                    <td>Переходы <code>created → paid → shipped → delivered</code></td>
+                                    <td><code>200</code> на каждом шаге; 3 события <code>order_status_changed</code> в <code>order_events</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>TC-03</strong></td>
+                                    <td>Negative / State</td>
+                                    <td>Запрещённый переход <code>delivered → paid</code></td>
+                                    <td><code>400</code> с точным <code>detail</code>, статус в БД не меняется</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>TC-04</strong></td>
+                                    <td>Negative / Validation</td>
+                                    <td>Создание заказа без обязательного <code>customer</code></td>
+                                    <td><code>422</code>, ошибка валидации указывает на поле <code>customer</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>TC-05</strong></td>
+                                    <td>Boundary / Pagination</td>
+                                    <td>Границы <code>per_page</code>: <code>1</code>, <code>500</code>, <code>501</code></td>
+                                    <td><code>1</code> и <code>500</code> → <code>200</code> и заголовки; <code>501</code> → <code>422</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>TC-06</strong></td>
+                                    <td>Security / IDOR</td>
+                                    <td>Запрос чужого заказа под токеном другого пользователя</td>
+                                    <td><code>403</code> (или <code>404</code>), данные другого клиента не раскрываются</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>TC-07</strong></td>
+                                    <td>Integration / CRM</td>
+                                    <td>Сбой webhook CRM (<code>503</code> через WireMock)</td>
+                                    <td>Статус сохранён локально, ошибка в Sentry/Kibana, retry без потери события</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>TC-08</strong></td>
+                                    <td>Mobile / Web</td>
+                                    <td>Переход по диплинку из PUSH на статус заказа</td>
+                                    <td>Открывается карточка заказа; при истёкшей сессии — логин и возврат</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="checklist">
+            <div class="container">
+                <h2 class="section-title">4. Smoke-чек-лист перед релизом</h2>
+                <div class="card">
+                    <ul class="checklist">
+                        <li>☐ <code>GET /health</code> возвращает <code>200 {"status":"ok"}</code> (PostgreSQL доступен)</li>
+                        <li>☐ Авторизация, продление сессии и logout работают в Chrome / Safari / Firefox</li>
+                        <li>☐ Права доступа: обычный пользователь не видит разделы администратора и чужие заказы</li>
+                        <li>☐ Каталоги <code>/customers</code> и <code>/products</code> отдают валидные заголовки пагинации</li>
+                        <li>☐ Создание, оплата и отмена заказа проходят без ошибок в Console, Network и Sentry</li>
+                        <li>☐ В Kibana отсутствуют всплески <code>5xx</code> и необработанных исключений</li>
+                        <li>☐ События <code>order_events</code> доходят через Kafka до таблицы в PostgreSQL без дублей</li>
+                        <li>☐ Вёрстка ключевых экранов не ломается на ширине <code>375px</code></li>
+                    </ul>
+                    <p class="note">
+                        Полная Markdown-версия: <a href="test-cases-example.md" class="inline-link">artifacts/test-cases-example.md</a>.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            © 2026 Александр Скобелев • QA-инженер • <a href="../index.html" class="inline-link">Вернуться на главную</a>
+        </div>
+    </footer>
+</body>
+
+</html>
