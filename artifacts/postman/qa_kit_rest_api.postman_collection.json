@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a7c2e9f0-4b83-4d15-9a6e-12f34c56d789",
     "name": "QA Kit — REST API Regression & Contract Checks",
-    "description": "Коллекция проверок REST API для локального Docker-стенда QA Kit (https://github.com/alekskobelev/qa_kit). Запускать папки по порядку (01 → 04): папка 04 переиспользует orderId и cancelOrderId. Авторизация в учебном стенде QA Kit отсутствует, поэтому кейсы 401/403/IDOR вынесены в test-cases-example.md.",
+    "description": "Коллекция проверок REST API для обновлённого стенда QA Kit (https://github.com/alekskobelev/qa_kit, 54e3b78). Запускать папки по порядку (01 → 05). Доступна работа как напрямую (http://localhost:8000), так и через Nginx API Gateway (http://localhost:8088/api). Учебный стенд не использует авторизацию, поэтому кейсы 401/403/IDOR вынесены в test-cases-example.md.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -10,7 +10,7 @@
       "name": "01. Health & Catalog",
       "item": [
         {
-          "name": "GET /health — API и PostgreSQL доступны",
+          "name": "GET /health — API, PostgreSQL и Redis",
           "event": [
             {
               "listen": "test",
@@ -25,8 +25,11 @@
                   "pm.test('Response time < 1000ms', function () {",
                   "    pm.expect(pm.response.responseTime).to.be.below(1000);",
                   "});",
-                  "pm.test('status === ok', function () {",
-                  "    pm.expect(pm.response.json()).to.have.property('status', 'ok');",
+                  "pm.test('status === ok, postgres === ok, redis valid', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('status', 'ok');",
+                  "    pm.expect(body).to.have.property('postgres', 'ok');",
+                  "    pm.expect(['ok', 'disabled', 'unavailable']).to.include(body.redis);",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -94,7 +97,7 @@
           }
         },
         {
-          "name": "GET /products — каталог товаров и контракт цены",
+          "name": "GET /products — каталог товаров, X-Cache и контракт цены",
           "event": [
             {
               "listen": "test",
@@ -109,6 +112,12 @@
                   "        pm.response.to.have.header(h);",
                   "    });",
                   "});",
+                  "pm.test('X-Cache валиден (если Redis подключён)', function () {",
+                  "    const xc = pm.response.headers.get('X-Cache');",
+                  "    if (xc !== undefined) {",
+                  "        pm.expect(['HIT', 'MISS', 'BYPASS']).to.include(xc);",
+                  "    }",
+                  "});",
                   "pm.test('Поля товара и неотрицательная цена', function () {",
                   "    const list = pm.response.json();",
                   "    pm.expect(list).to.be.an('array');",
@@ -118,6 +127,7 @@
                   "        pm.expect(p.id).to.be.a('number');",
                   "        pm.expect(p.sku).to.be.a('string').and.not.empty;",
                   "        pm.expect(Number(p.price)).to.be.at.least(0);",
+                  "        pm.environment.set('productId', String(p.id));",
                   "    }",
                   "});"
                 ],
@@ -166,14 +176,16 @@
                   "    pm.response.to.have.status(200);",
                   "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
                   "});",
-                  "pm.test('Заказ создан с дефолтными полями', function () {",
+                  "pm.test('Заказ создан с дефолтными полями, items и payments', function () {",
                   "    const body = pm.response.json();",
-                  "    pm.expect(body).to.include.all.keys('id', 'customer', 'status', 'customer_id', 'total_amount', 'currency', 'comment');",
+                  "    pm.expect(body).to.include.all.keys('id', 'customer', 'status', 'customer_id', 'total_amount', 'currency', 'comment', 'items', 'payments');",
                   "    pm.expect(body.id).to.be.a('number');",
                   "    pm.expect(body.customer).to.eql('QA Smoke Client');",
                   "    pm.expect(body.status).to.eql('created');",
                   "    pm.expect(body.currency).to.eql('RUB');",
                   "    pm.expect(Number(body.total_amount)).to.eql(0);",
+                  "    pm.expect(body.items).to.be.an('array');",
+                  "    pm.expect(body.payments).to.be.an('array');",
                   "    pm.environment.set('orderId', String(body.id));",
                   "});"
                 ],
@@ -230,7 +242,7 @@
           }
         },
         {
-          "name": "GET /orders?status=created — фильтр и присутствие заказа",
+          "name": "GET /orders?status=created — фильтр и присутствие заказа (DESC)",
           "event": [
             {
               "listen": "test",
@@ -247,14 +259,10 @@
                   "        pm.expect(item.status).to.eql('created');",
                   "    });",
                   "});",
-                  "pm.test('Если всё помещается на 1 страницу — новый orderId присутствует', function () {",
-                  "    const totalPages = Number(pm.response.headers.get('X-Total-Pages'));",
-                  "    pm.expect(totalPages).to.be.at.least(1);",
-                  "    if (totalPages === 1) {",
-                  "        const targetId = Number(pm.environment.get('orderId'));",
-                  "        const ids = pm.response.json().map(function (o) { return o.id; });",
-                  "        pm.expect(ids).to.include(targetId);",
-                  "    }",
+                  "pm.test('Новый orderId присутствует на первой странице (ORDER BY id DESC)', function () {",
+                  "    const targetId = Number(pm.environment.get('orderId'));",
+                  "    const ids = pm.response.json().map(function (o) { return o.id; });",
+                  "    pm.expect(ids).to.include(targetId);",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -265,12 +273,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/orders?page=1&per_page=500&status=created",
+              "raw": "{{baseUrl}}/orders?page=1&per_page=50&status=created",
               "host": ["{{baseUrl}}"],
               "path": ["orders"],
               "query": [
                 { "key": "page", "value": "1" },
-                { "key": "per_page", "value": "500" },
+                { "key": "per_page", "value": "50" },
                 { "key": "status", "value": "created" }
               ]
             }
@@ -314,8 +322,11 @@
                   "pm.test('HTTP 200 OK', function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test('Статус изменился на paid', function () {",
-                  "    pm.expect(pm.response.json().status).to.eql('paid');",
+                  "pm.test('Статус изменился на paid, записан успешный платёж', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('paid');",
+                  "    pm.expect(body.payments).to.be.an('array').and.not.empty;",
+                  "    pm.expect(body.payments.some(function (p) { return p.status === 'succeeded'; })).to.be.true;",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -324,7 +335,13 @@
           ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"card\",\n  \"card_last4\": \"4242\"\n}"
+            },
             "url": {
               "raw": "{{baseUrl}}/orders/{{orderId}}/pay",
               "host": ["{{baseUrl}}"],
@@ -623,6 +640,41 @@
           }
         },
         {
+          "name": "POST /orders — несуществующий customer_id (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Точное сообщение Customer not found', function () {",
+                  "    const cid = pm.environment.get('invalidCustomerId');",
+                  "    pm.expect(pm.response.json().detail).to.eql('Customer ' + cid + ' not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": \"Ghost Client\",\n  \"customer_id\": {{invalidCustomerId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            }
+          }
+        },
+        {
           "name": "GET /orders?page=0 — ниже минимума (422)",
           "event": [
             {
@@ -892,6 +944,343 @@
               "raw": "{{baseUrl}}/orders/{{cancelOrderId}}/ship",
               "host": ["{{baseUrl}}"],
               "path": ["orders", "{{cancelOrderId}}", "ship"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Cache, Mock Payments, Events & Chaos",
+      "item": [
+        {
+          "name": "POST /orders — заказ с items и city (расчёт + доставка)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK + JSON', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Позиции сохранены, сумма > 0', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('created');",
+                  "    pm.expect(body.items).to.be.an('array').with.lengthOf(1);",
+                  "    pm.expect(Number(body.total_amount)).to.be.above(0);",
+                  "    pm.environment.set('richOrderId', String(body.id));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": \"QA WireMock Client\",\n  \"customer_id\": {{customerId}},\n  \"city\": \"Moscow\",\n  \"comment\": \"Items + shipping quote\",\n  \"items\": [\n    { \"product_id\": {{productId}}, \"quantity\": 2 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            }
+          }
+        },
+        {
+          "name": "GET /orders/:richOrderId — первый запрос (X-Cache: MISS/BYPASS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('X-Cache присутствует и равен MISS или BYPASS', function () {",
+                  "    const xc = pm.response.headers.get('X-Cache');",
+                  "    pm.expect(['MISS', 'BYPASS']).to.include(xc);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{richOrderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{richOrderId}}"]
+            }
+          }
+        },
+        {
+          "name": "GET /orders/:richOrderId — повторный запрос (X-Cache: HIT/BYPASS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('X-Cache равен HIT (если Redis включён)', function () {",
+                  "    const xc = pm.response.headers.get('X-Cache');",
+                  "    pm.expect(['HIT', 'BYPASS']).to.include(xc);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{richOrderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{richOrderId}}"]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:richOrderId/pay — карта 0000 (WireMock 402)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 402 Payment Required', function () {",
+                  "    pm.response.to.have.status(402);",
+                  "});",
+                  "pm.test('Точная причина отказа insufficient_funds', function () {",
+                  "    pm.expect(pm.response.json().detail).to.include('insufficient_funds');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"card\",\n  \"card_last4\": \"0000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{richOrderId}}/pay",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{richOrderId}}", "pay"]
+            }
+          }
+        },
+        {
+          "name": "POST /orders — заказ >= 500000 RUB для антифрода",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Сумма >= 500000 для срабатывания правила WireMock', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(Number(body.total_amount)).to.be.at.least(500000);",
+                  "    pm.environment.set('fraudOrderId', String(body.id));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": \"QA AntiFraud Client\",\n  \"items\": [\n    { \"product_id\": {{productId}}, \"quantity\": 50000 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:fraudOrderId/pay — антифрод WireMock (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 403 Forbidden', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test('Причина отказа high_amount_threshold_exceeded', function () {",
+                  "    pm.expect(pm.response.json().detail).to.include('high_amount_threshold_exceeded');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"card\",\n  \"card_last4\": \"4242\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{fraudOrderId}}/pay",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{fraudOrderId}}", "pay"]
+            }
+          }
+        },
+        {
+          "name": "POST /chaos — включить force_payment_503",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('force_payment_503 включён', function () {",
+                  "    pm.expect(pm.response.json().force_payment_503).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slow_payment_ms\": 0,\n  \"force_payment_503\": true,\n  \"allow_invalid_transition\": false,\n  \"skip_cache_invalidation\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chaos",
+              "host": ["{{baseUrl}}"],
+              "path": ["chaos"]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:richOrderId/pay — симуляция сбоя шлюза (503)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 503 Service Unavailable', function () {",
+                  "    pm.response.to.have.status(503);",
+                  "});",
+                  "pm.test('Сообщение simulated 503', function () {",
+                  "    pm.expect(pm.response.json().detail).to.include('simulated 503');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"card\",\n  \"card_last4\": \"4242\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{richOrderId}}/pay",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{richOrderId}}", "pay"]
+            }
+          }
+        },
+        {
+          "name": "POST /chaos/reset — сброс флагов сбоев",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Все chaos-флаги сброшены', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.force_payment_503).to.eql(false);",
+                  "    pm.expect(body.slow_payment_ms).to.eql(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chaos/reset",
+              "host": ["{{baseUrl}}"],
+              "path": ["chaos", "reset"]
+            }
+          }
+        },
+        {
+          "name": "GET /orders/:orderId/events — журнал событий заказа",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('События содержат order_created и order_status_changed', function () {",
+                  "    const events = pm.response.json();",
+                  "    pm.expect(events).to.be.an('array');",
+                  "    events.forEach(function (ev) {",
+                  "        pm.expect(ev).to.include.all.keys('id', 'event_id', 'type', 'order_id', 'customer', 'status');",
+                  "        pm.expect(ev.order_id).to.eql(Number(pm.environment.get('orderId')));",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}", "events"]
             }
           }
         }

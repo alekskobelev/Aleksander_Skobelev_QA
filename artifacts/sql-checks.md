@@ -42,6 +42,8 @@ HAVING o.total_amount <> SUM(oi.quantity * oi.unit_price);
 
 ## 3. Сверка заказов в статусе `paid` / `shipped` / `delivered` без успешной оплаты
 
+> *В актуальной версии `qa_kit` (`54e3b78`) метод `POST /orders/{id}/pay` создаёт запись в `payments` (`succeeded` при успешной оплате, `declined` при отказе `402`/`403`), поэтому запрос полностью валиден на реальных данных стенда.*
+
 ```sql
 SELECT
     o.id,
@@ -128,4 +130,23 @@ FROM orders o
 LEFT JOIN customers c ON c.id = o.customer_id
 GROUP BY COALESCE(c.segment, 'guest'), o.status
 ORDER BY segment, orders_count DESC;
+```
+
+## 8. Проверка отклонённых платежей (`payments.status = 'declined'`)
+
+Помогает убедиться, что при отказах WireMock (`402` / `403`) платёж фиксируется как `declined`, а статус заказа остаётся `created`.
+
+```sql
+SELECT
+    o.id         AS order_id,
+    o.status     AS order_status,
+    p.id         AS payment_id,
+    p.amount,
+    p.method,
+    p.status     AS payment_status,
+    p.paid_at
+FROM payments p
+JOIN orders o ON o.id = p.order_id
+WHERE p.status = 'declined'
+ORDER BY p.id DESC;
 ```
