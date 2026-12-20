@@ -11,8 +11,15 @@
     <meta property="og:url" content="https://alekskobelev.github.io/Aleksander_Skobelev_QA/" />
     <meta property="og:title" content="Александр Скобелев — QA-инженер" />
     <meta property="og:description"
-        content="Тестирование веб-сервисов, мобильных приложений и API (REST/SOAP, WebSocket). SQL, Postman, Cypress, JMeter, Sentry, Charles Proxy, Docker, Linux." />
+        content="Тестирование веб-сервисов, мобильных приложений и API (REST/SOAP, WebSocket). SQL, Postman, Cypress, Sentry, Charles Proxy, Docker, Linux." />
     <meta property="og:image" content="https://alekskobelev.github.io/Aleksander_Skobelev_QA/logo.png" />
+    <meta property="og:image:width" content="378" />
+    <meta property="og:image:height" content="378" />
+    <meta property="og:image:alt" content="Александр Скобелев — QA-инженер" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="canonical" href="https://alekskobelev.github.io/Aleksander_Skobelev_QA/" />
+    <meta name="theme-color" content="#1B2A4A" />
     <link rel="icon" type="image/svg+xml"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232B6CB0'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='28' font-weight='700'%3E%D0%90%D0%A1%3C/text%3E%3C/svg%3E" />
     <style>
@@ -49,6 +56,49 @@
         a {
             color: inherit;
             text-decoration: none;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 3px;
+            border-radius: 6px;
+        }
+
+        header a:focus-visible,
+        .hero a:focus-visible,
+        .contacts-box a:focus-visible,
+        .contacts-box button:focus-visible {
+            outline: 2px solid var(--blue-soft);
+            outline-offset: 3px;
+            border-radius: 8px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .infra-note {
+            margin-top: 14px;
+        }
+
+        .inline-link {
+            color: var(--blue);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .inline-link:hover {
+            color: #1E40AF;
         }
 
         .container {
@@ -460,6 +510,49 @@
             gap: 12px;
         }
 
+        .contact-actions-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .contact-utils {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-util {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: transparent;
+            color: #CBD5E1;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-util:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-util.is-copied {
+            border-color: rgba(74, 222, 128, 0.6);
+            color: #86EFAC;
+        }
+
+        .print-only {
+            display: none;
+        }
+
         footer {
             text-align: center;
             padding: 28px 0;
@@ -508,6 +601,11 @@
                 gap: 8px;
             }
 
+            main[id],
+            section[id] {
+                scroll-margin-top: 100px;
+            }
+
             .nav-links {
                 width: 100%;
                 justify-content: space-between;
@@ -517,6 +615,10 @@
                 scrollbar-width: none;
                 padding-top: 4px;
                 border-top: 1px solid rgba(255, 255, 255, 0.08);
+            }
+
+            .nav-links::-webkit-scrollbar {
+                display: none;
             }
 
             .nav-links a {
@@ -531,6 +633,145 @@
                 padding: 26px 20px;
             }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+
+        @media print {
+            body {
+                background: #FFFFFF;
+                color: #0F172A;
+                font-size: 11pt;
+                line-height: 1.45;
+            }
+
+            header,
+            .hero-actions,
+            .contact-actions-wrap {
+                display: none !important;
+            }
+
+            .hero {
+                background: none;
+                color: #0F172A;
+                padding: 16px 0 20px;
+                border-bottom: 2px solid #1B2A4A;
+            }
+
+            .hero-grid {
+                grid-template-columns: 1fr auto;
+                gap: 20px;
+                text-align: left;
+            }
+
+            .hero-photo-wrap {
+                order: 0;
+                justify-content: flex-end;
+            }
+
+            .hero-photo {
+                width: 110px;
+                height: 110px;
+                border: 1px solid #CBD5E1;
+                box-shadow: none;
+                border-radius: 12px;
+            }
+
+            .status-pill {
+                background: none;
+                color: #334155;
+                border: 1px solid #CBD5E1;
+                padding: 3px 10px;
+            }
+
+            .status-dot {
+                background: #16A34A;
+            }
+
+            .hero-role {
+                color: #1E40AF;
+            }
+
+            .hero-desc {
+                color: #334155;
+                max-width: none;
+                margin-bottom: 0;
+            }
+
+            section {
+                padding: 18px 0;
+            }
+
+            .highlights {
+                margin-top: 0;
+                padding-top: 16px;
+                padding-bottom: 6px;
+            }
+
+            .grid-3,
+            .stack-grid,
+            .cert-grid {
+                gap: 10px;
+            }
+
+            .card,
+            .role-block {
+                box-shadow: none;
+                border-color: #CBD5E1;
+                padding: 12px 14px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .tag,
+            .cert-year {
+                background: #F1F5F9;
+                color: #1E293B;
+                border-color: #CBD5E1;
+            }
+
+            .contacts-box {
+                background: none;
+                color: #0F172A;
+                border: 1px solid #CBD5E1;
+                border-radius: 10px;
+                padding: 14px 16px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .contacts-box p {
+                color: #334155;
+            }
+
+            .print-only {
+                display: block;
+                margin-top: 8px;
+                color: #0F172A;
+                font-size: 10.5pt;
+            }
+
+            a {
+                color: #1E40AF;
+                text-decoration: none;
+            }
+
+            footer {
+                padding: 12px 0;
+                border-top: 1px solid #CBD5E1;
+                color: #475569;
+            }
+        }
     </style>
 </head>
 
@@ -539,10 +780,10 @@
     <header>
         <div class="container nav">
             <a href="#top" class="logo">
-                <span class="logo-badge">АС</span>
+                <span class="logo-badge" aria-hidden="true">АС</span>
                 <span>Александр Скобелев</span>
             </a>
-            <nav class="nav-links">
+            <nav class="nav-links" aria-label="Основная навигация">
                 <a href="#skills">Навыки</a>
                 <a href="#experience">Опыт</a>
                 <a href="#projects">Проекты</a>
@@ -558,8 +799,8 @@
             <div class="container hero-grid">
                 <div>
                     <div class="status-pill">
-                        <span class="status-dot"></span>
-                        Москва • Открыт к предложениям (удалённо / гибрид / офис)
+                        <span class="status-dot" aria-hidden="true"></span>
+                        Москва, м. Измайловская • Полная занятость • Удалённо / гибрид / офис
                     </div>
                     <h1>Александр Скобелев</h1>
                     <div class="hero-role">QA-инженер • Manual • REST / SOAP API • Web • Mobile</div>
@@ -571,20 +812,24 @@
                     <div class="hero-actions">
                         <a href="https://t.me/alek_skobelev" target="_blank" rel="noopener noreferrer"
                             class="btn btn-primary">Написать в Telegram</a>
+                        <a href="tel:+79874425705" class="btn btn-outline">+7 (987) 442-57-05</a>
                         <a href="https://github.com/alekskobelev" target="_blank" rel="noopener noreferrer"
                             class="btn btn-outline">GitHub</a>
                         <a href="mailto:alekskobelev@mail.ru" class="btn btn-outline">alekskobelev@mail.ru</a>
                     </div>
                 </div>
                 <div class="hero-photo-wrap">
-                    <img src="logo.png" alt="Александр Скобелев — QA-инженер" class="hero-photo" />
+                    <img src="logo.png" alt="Александр Скобелев — QA-инженер" class="hero-photo" width="240"
+                        height="240" decoding="async" fetchpriority="high" />
                 </div>
             </div>
         </section>
 
         <!-- 3 карточки преимуществ -->
         <section class="highlights">
-            <div class="container grid-3">
+            <div class="container">
+                <h2 class="sr-only">Ключевые преимущества</h2>
+                <div class="grid-3">
                 <div class="card highlight-card">
                     <h3>Опыт в QA — более 3 лет</h3>
                     <p>Тестирование внутренних веб-сервисов, клиентского портала (B2B/B2C), внутренней CRM и внешних
@@ -599,6 +844,7 @@
                     <h3>Инфраструктура и автоматизация</h3>
                     <p>Самостоятельно разворачиваю окружения в Docker и Linux, читаю серверные логи, пишу автотесты API
                         в Postman (JS).</p>
+                </div>
                 </div>
             </div>
         </section>
@@ -634,8 +880,8 @@
                             <span class="tag">UI и вёрстка (HTML/CSS)</span>
                             <span class="tag">Авторизация, сессии и права доступа</span>
                             <span class="tag">Mobile (PUSH, диплинки)</span>
-                            <span class="tag">E2E-автотесты (Cypress / JS)</span>
-                            <span class="tag">Нагрузочное (JMeter)</span>
+                            <span class="tag">E2E-автотесты (Cypress / JS, практика)</span>
+                            <span class="tag">Нагрузочное (JMeter, практика)</span>
                         </div>
                     </div>
 
@@ -645,6 +891,7 @@
                             <span class="tag">REST API</span>
                             <span class="tag">SOAP (WSDL)</span>
                             <span class="tag">WebSocket</span>
+                            <span class="tag">GraphQL / gRPC (практика в QA Kit)</span>
                             <span class="tag">HTTP / HTTPS</span>
                             <span class="tag">Postman (JS-автотесты, Mock Servers, cURL)</span>
                             <span class="tag">Swagger (OpenAPI)</span>
@@ -681,9 +928,9 @@
                             <span class="tag">Linux Console</span>
                             <span class="tag">Git / GitHub</span>
                             <span class="tag">Agile</span>
-                            <span class="tag">GPT-нейросети</span>
+                            <span class="tag">GPT-нейросети (обезличенные данные)</span>
                         </div>
-                        <p style="margin-top: 14px;">Вне работы самостоятельно администрирую домашнюю серверную
+                        <p class="infra-note">Вне работы самостоятельно администрирую домашнюю серверную
                             инфраструктуру: Linux, Docker-контейнеры, NAS-сервер и сетевое оборудование.</p>
                     </div>
                 </div>
@@ -694,7 +941,7 @@
         <section id="experience">
             <div class="container">
                 <h2 class="section-title">Опыт работы</h2>
-                <p class="section-sub">Переход в тестирование внутри компании и сильная инженерная база</p>
+                <p class="section-sub">Переход в тестирование внутри компании; более ранний инженерный опыт до 2022 года на визитке свёрнут</p>
 
                 <div class="exp-list">
                     <div class="card">
@@ -722,8 +969,10 @@
                                 <li>Локализую ошибки через Chrome DevTools (Elements, Console, Network, Application),
                                     Charles Proxy (Breakpoints, Map Local, Map Remote, Throttling) и заглушки в WireMock.</li>
                                 <li>Проверяю данные через SQL в PostgreSQL (DBeaver, Metabase), работаю с MongoDB
-                                    Compass, Apache Kafka, Sentry, логами Kibana, Grafana, Jaeger, Linux, Docker и
-                                    Яндекс Метрикой; использую GPT для генерации тестовых данных и стендов.</li>
+                                    Compass и очередями Apache Kafka.</li>
+                                <li>Анализирую ошибки и логи в Sentry, Kibana, Grafana и Jaeger; работаю с Linux,
+                                    Docker и Яндекс Метрикой; использую GPT-нейросети на обезличенных данных для
+                                    тестовых данных и стендов.</li>
                             </ul>
                         </div>
 
@@ -758,7 +1007,7 @@
                         <p>Локальный Docker Compose стенд с REST, GraphQL, SOAP, WebSocket, gRPC, очередями Kafka,
                             PostgreSQL и мониторингом (Kibana, Grafana, Sentry).</p>
                         <a href="https://github.com/alekskobelev/qa_kit" target="_blank" rel="noopener noreferrer"
-                            class="project-link">Открыть qa_kit →</a>
+                            class="project-link">Открыть qa_kit <span aria-hidden="true">→</span></a>
                     </div>
 
                     <div class="card project-card">
@@ -767,7 +1016,7 @@
                         <p>Практика UI-автотестирования на JavaScript с вынесенными локаторами: сценарии авторизации,
                             валидации форм и восстановления пароля.</p>
                         <a href="https://github.com/alekskobelev/autotesting_JavaScript_Cypress" target="_blank"
-                            rel="noopener noreferrer" class="project-link">Открыть репозиторий →</a>
+                            rel="noopener noreferrer" class="project-link">Открыть репозиторий <span aria-hidden="true">→</span></a>
                     </div>
 
                     <div class="card project-card">
@@ -776,13 +1025,13 @@
                         <p>Telegram-бот на Python (Faker, unittest) для генерации наборов синтетических пользователей и
                             выгрузки тестовых данных в JSON.</p>
                         <a href="https://github.com/alekskobelev/tets_users" target="_blank" rel="noopener noreferrer"
-                            class="project-link">Открыть репозиторий →</a>
+                            class="project-link">Открыть репозиторий <span aria-hidden="true">→</span></a>
                     </div>
                 </div>
 
                 <p class="projects-note">Рабочие проекты находятся в закрытом корпоративном контуре — в публичном
                     профиле <a href="https://github.com/alekskobelev" target="_blank" rel="noopener noreferrer"
-                        style="color: var(--blue); font-weight: 600;">github.com/alekskobelev</a> размещены личные
+                        class="inline-link">github.com/alekskobelev</a> размещены личные
                     обезличенные стенды и учебные репозитории.</p>
             </div>
         </section>
@@ -804,9 +1053,8 @@
                     <div class="card">
                         <span class="cert-year">2016–2025 • Курсы</span>
                         <h3>Повышение квалификации</h3>
-                        <p><strong>GeekBrains:</strong> «Git — контроль версий» (2025), «Компьютерная грамотность»
-                            (2025), «Основы программирования» (2016). <strong>Skillbox Holding:</strong> «Основы Figma»
-                            (2025).</p>
+                        <p><strong>GeekBrains:</strong> «Git — контроль версий» (2025), «Основы программирования»
+                            (2016). <strong>Skillbox Holding:</strong> «Основы Figma» (2025).</p>
                     </div>
                 </div>
                 <p class="projects-note"><strong>Знание языков:</strong> Русский — родной • Английский — B1 (Средний)</p>
@@ -821,14 +1069,26 @@
                         <h2>Давайте обсудим задачи</h2>
                         <p>Москва (готов к переезду в Санкт-Петербург и командировкам). Предпочитаемый способ связи —
                             телефон или Telegram.</p>
+                        <p class="print-only">Телефон: +7 (987) 442-57-05 • Telegram: @alek_skobelev • Email:
+                            alekskobelev@mail.ru • GitHub: github.com/alekskobelev</p>
                     </div>
-                    <div class="contact-links">
-                        <a href="https://t.me/alek_skobelev" target="_blank" rel="noopener noreferrer"
-                            class="btn btn-primary">Telegram: @alek_skobelev</a>
-                        <a href="tel:+79874425705" class="btn btn-outline">+7 (987) 442-57-05</a>
-                        <a href="mailto:alekskobelev@mail.ru" class="btn btn-outline">alekskobelev@mail.ru</a>
-                        <a href="https://github.com/alekskobelev" target="_blank" rel="noopener noreferrer"
-                            class="btn btn-outline">GitHub</a>
+                    <div class="contact-actions-wrap">
+                        <div class="contact-links">
+                            <a href="tel:+79874425705" class="btn btn-primary">+7 (987) 442-57-05</a>
+                            <a href="https://t.me/alek_skobelev" target="_blank" rel="noopener noreferrer"
+                                class="btn btn-primary">Telegram: @alek_skobelev</a>
+                            <a href="mailto:alekskobelev@mail.ru" class="btn btn-outline">alekskobelev@mail.ru</a>
+                            <a href="https://github.com/alekskobelev" target="_blank" rel="noopener noreferrer"
+                                class="btn btn-outline">GitHub</a>
+                        </div>
+                        <div class="contact-utils">
+                            <button type="button" class="btn-util" data-copy="+7 (987) 442-57-05"
+                                aria-label="Скопировать номер телефона +7 (987) 442-57-05">Копировать телефон</button>
+                            <button type="button" class="btn-util" data-copy="alekskobelev@mail.ru"
+                                aria-label="Скопировать email alekskobelev@mail.ru">Копировать email</button>
+                            <button type="button" class="btn-util" id="printBtn"
+                                aria-label="Распечатать страницу или сохранить в PDF">Печать / PDF</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -840,6 +1100,63 @@
             © 2026 Александр Скобелев • QA-инженер
         </div>
     </footer>
+
+    <script>
+        (function () {
+            function copyText(text) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    return navigator.clipboard.writeText(text);
+                }
+                return new Promise(function (resolve, reject) {
+                    var ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        var ok = document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        ok ? resolve() : reject(new Error('copy failed'));
+                    } catch (err) {
+                        document.body.removeChild(ta);
+                        reject(err);
+                    }
+                });
+            }
+
+            document.querySelectorAll('[data-copy]').forEach(function (btn) {
+                var defaultLabel = btn.textContent;
+                var timer = null;
+                btn.addEventListener('click', function () {
+                    var value = btn.getAttribute('data-copy');
+                    copyText(value).then(function () {
+                        btn.textContent = 'Скопировано';
+                        btn.classList.add('is-copied');
+                        if (timer) clearTimeout(timer);
+                        timer = setTimeout(function () {
+                            btn.textContent = defaultLabel;
+                            btn.classList.remove('is-copied');
+                        }, 1800);
+                    }).catch(function () {
+                        btn.textContent = 'Не удалось скопировать';
+                        if (timer) clearTimeout(timer);
+                        timer = setTimeout(function () {
+                            btn.textContent = defaultLabel;
+                        }, 2000);
+                    });
+                });
+            });
+
+            var printBtn = document.getElementById('printBtn');
+            if (printBtn) {
+                printBtn.addEventListener('click', function () {
+                    window.print();
+                });
+            }
+        })();
+    </script>
 
 </body>
 

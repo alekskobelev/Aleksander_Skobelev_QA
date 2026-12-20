@@ -25,7 +25,7 @@ jobs:
 
       - name: Prepare site files
         run: |
-          mkdir _site
+          mkdir -p _site
           cp index.html logo.png _site/
 
       - name: Upload Pages artifact
