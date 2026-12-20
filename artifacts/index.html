@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>QA-артефакты — Александр Скобелев</title>
     <meta name="description"
-        content="Примеры обезличенного баг-репорта, тест-кейсов, Smoke-чек-листа и Postman-коллекции для REST API стенда QA Kit." />
+        content="Примеры обезличенного баг-репорта, тест-кейсов (State Machine, BVA), Smoke-чек-листа, SQL-проверок и Postman-коллекции на 26 запросов для REST API стенда QA Kit." />
     <meta name="theme-color" content="#1B2A4A" />
     <link rel="icon" type="image/svg+xml"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232B6CB0'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='28' font-weight='700'%3E%D0%90%D0%A1%3C/text%3E%3C/svg%3E" />
@@ -131,7 +131,7 @@
 
         .hero p {
             color: #CBD5E1;
-            max-width: 720px;
+            max-width: 740px;
             font-size: 15.5px;
             margin-bottom: 22px;
         }
@@ -203,6 +203,10 @@
             border-radius: var(--radius);
             padding: 24px;
             box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+
+        .card + .card {
+            margin-top: 16px;
         }
 
         .card h3 {
@@ -301,7 +305,11 @@
             width: 100%;
             border-collapse: collapse;
             font-size: 13.5px;
-            min-width: 680px;
+            min-width: 660px;
+        }
+
+        table.compact {
+            min-width: 480px;
         }
 
         th,
@@ -312,15 +320,15 @@
             vertical-align: top;
         }
 
+        td:first-child,
+        th:first-child {
+            white-space: nowrap;
+        }
+
         th {
             background: #F1F5F9;
             color: var(--navy);
             font-weight: 700;
-        }
-
-        td:first-child,
-        th:first-child {
-            white-space: nowrap;
         }
 
         tr:last-child td {
@@ -355,12 +363,39 @@
             color: var(--muted);
         }
 
+        .two-col {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .two-col .card {
+            margin-top: 0;
+        }
+
+        .status-ok {
+            color: #166534;
+            font-weight: 600;
+        }
+
+        .status-err {
+            color: #B91C1C;
+            font-weight: 600;
+        }
+
         footer {
             text-align: center;
             padding: 26px 0;
             color: var(--muted);
             font-size: 13.5px;
             border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 820px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (max-width: 720px) {
@@ -412,6 +447,7 @@
             </a>
             <nav class="nav-links" aria-label="Навигация по артефактам">
                 <a href="#postman">Postman</a>
+                <a href="#sql">SQL</a>
                 <a href="#bug-report">Баг-репорт</a>
                 <a href="#test-cases">Тест-кейсы</a>
                 <a href="#checklist">Чек-лист</a>
@@ -424,9 +460,9 @@
             <div class="container">
                 <h1>Примеры QA-артефактов</h1>
                 <p>
-                    Реальная Postman-коллекция с JS-проверками для локального Docker-стенда
-                    <strong>QA Kit</strong>, а также обезличенные примеры баг-репорта, тест-кейсов и
-                    предрелизного Smoke-чек-листа (коммерческие данные и проекты под NDA не публикуются).
+                    Реальная Postman-коллекция на 26 запросов с JS-проверками и 7 SQL-запросов для PostgreSQL-схемы
+                    стенда <strong>QA Kit</strong>, а также обезличенные примеры баг-репорта, матрицы тест-кейсов
+                    (State Machine, граничные значения) и Smoke-чек-листа.
                 </p>
                 <div class="btn-row">
                     <a href="postman/qa_kit_rest_api.postman_collection.json" download class="btn btn-primary">
@@ -447,9 +483,10 @@
                 <p class="section-sub">
                     Составлена по фактическому контракту FastAPI-сервиса из
                     <a href="https://github.com/alekskobelev/qa_kit" target="_blank" rel="noopener noreferrer"
-                        class="inline-link">alekskobelev/qa_kit</a>: 16 запросов в 4 папках с
-                    <code>pm.test(...)</code> проверками статус-кодов, полей, заголовков пагинации и
-                    цепочкой переменных (<code>customerId</code>, <code>orderId</code>, <code>cancelOrderId</code>).
+                        class="inline-link">alekskobelev/qa_kit</a>: 26 запросов в 4 папках с
+                    <code>pm.test(...)</code> проверками статус-кодов, <code>Content-Type</code>, полей, типов,
+                    заголовков пагинации и цепочкой переменных (<code>customerId</code>, <code>orderId</code>,
+                    <code>cancelOrderId</code>, <code>paidCancelOrderId</code>).
                 </p>
                 <div class="card">
                     <div class="table-wrap">
@@ -463,44 +500,100 @@
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td><strong>01. Health &amp; Catalog</strong></td>
+                                    <td><strong>01. Health &amp; Catalog</strong> (3)</td>
                                     <td><code>GET /health</code>, <code>GET /customers</code>, <code>GET /products</code></td>
-                                    <td>HTTP 200, время ответа &lt; 1000 мс, <code>status: "ok"</code>, заголовки <code>X-Total-Count</code> / <code>X-Page</code> / <code>X-Per-Page</code> / <code>X-Total-Pages</code>, поля и неотрицательная цена</td>
+                                    <td>HTTP 200, <code>Content-Type: application/json</code>, время ответа &lt; 1000 мс, заголовки <code>X-Total-Count</code> / <code>X-Page</code> / <code>X-Per-Page</code> / <code>X-Total-Pages</code>, типы полей и неотрицательная цена</td>
                                 </tr>
                                 <tr>
-                                    <td><strong>02. Orders Lifecycle</strong></td>
-                                    <td><code>POST /orders</code>, <code>GET /orders/:id</code>, <code>GET /orders?status=created</code>, <code>/pay</code>, <code>/ship</code>, <code>/deliver</code></td>
-                                    <td>Дефолтные поля (<code>status: "created"</code>, <code>currency: "RUB"</code>, <code>total_amount: 0</code>), сохранение, фильтр по статусу, последовательность переходов <code>created → paid → shipped → delivered</code></td>
+                                    <td><strong>02. Orders Lifecycle</strong> (8)</td>
+                                    <td><code>POST /orders</code>, <code>GET /orders/:id</code>, фильтр по статусу, <code>/pay</code>, <code>/ship</code>, <code>/deliver</code> + запрещённые пропуски</td>
+                                    <td>Дефолтные поля (<code>created</code>, <code>RUB</code>, <code>0</code>), наличие созданного <code>orderId</code> в выборке, цикл <code>created → paid → shipped → delivered</code> и <code>400</code> при пропусках <code>created → ship</code> / <code>paid → deliver</code></td>
                                 </tr>
                                 <tr>
-                                    <td><strong>03. Cancel Flow</strong></td>
-                                    <td><code>POST /orders</code> (min body), <code>POST /orders/:id/cancel</code></td>
-                                    <td>Опциональные поля равны <code>null</code>, переход <code>created → cancelled</code></td>
+                                    <td><strong>03. Cancel Flow</strong> (5)</td>
+                                    <td>Минимальный <code>POST /orders</code>, отмена из <code>created</code> и из <code>paid</code></td>
+                                    <td>Опциональные поля равны <code>null</code>, переходы <code>created → cancelled</code> и <code>paid → cancelled</code></td>
                                 </tr>
                                 <tr>
-                                    <td><strong>04. Negative &amp; Boundary</strong></td>
-                                    <td>Пустой <code>customer</code>, <code>per_page=501</code>, несуществующий ID, <code>delivered → paid</code>, <code>cancelled → shipped</code></td>
-                                    <td>Точные коды <code>422</code>, <code>404</code> (<code>Order not found</code>), <code>400</code> с сообщением о запрещённом переходе статуса</td>
+                                    <td><strong>04. Negative &amp; Boundary</strong> (10)</td>
+                                    <td>Без <code>customer</code>, <code>page=0</code>, <code>per_page=0/501</code>, <code>page=999999</code>, <code>status=unknown_status</code>, <code>/orders/abc</code>, <code>404</code>, переходы из конечных статусов</td>
+                                    <td>Точные коды <code>422</code>, <code>404</code> (<code>Order not found</code>), <code>400</code> с точным текстом ошибки, нормализация <code>X-Page</code> к <code>X-Total-Pages</code> и пустая выборка (<code>X-Total-Pages: 1</code>)</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
 
-                    <h4>Пример проверки пагинации и сохранения переменной из коллекции</h4>
-                    <pre><code>pm.test('Заголовки пагинации присутствуют и валидны', function () {
-    ['X-Total-Count', 'X-Page', 'X-Per-Page', 'X-Total-Pages'].forEach(function (h) {
-        pm.response.to.have.header(h);
-        pm.expect(Number(pm.response.headers.get(h))).to.be.at.least(0);
-    });
-    pm.expect(pm.response.headers.get('X-Page')).to.eql('1');
-    pm.expect(pm.response.headers.get('X-Per-Page')).to.eql('10');
+                    <h4>Пример проверки пагинации из коллекции</h4>
+                    <pre><code>pm.test('X-Page нормализован к X-Total-Pages', function () {
+    const page = Number(pm.response.headers.get('X-Page'));
+    const totalPages = Number(pm.response.headers.get('X-Total-Pages'));
+    pm.expect(totalPages).to.be.at.least(1);
+    pm.expect(page).to.eql(totalPages);
 });</code></pre>
 
                     <h4>Запуск через Newman (CLI)</h4>
                     <pre><code>npx newman run artifacts/postman/qa_kit_rest_api.postman_collection.json \
   -e artifacts/postman/qa_kit_local.postman_environment.json</code></pre>
                     <p class="note">
-                        Исходный Markdown: <a href="README.md" class="inline-link">artifacts/README.md</a>.
+                        Папка <code>04</code> переиспользует переменные из <code>02</code> и <code>03</code> — запускайте
+                        коллекцию по порядку (<code>01 → 04</code>). У учебного стенда <code>qa_kit</code> нет
+                        авторизации, поэтому кейс <code>401/403/IDOR</code> вынесен в матрицу тест-кейсов (<code>TC-06</code>).
+                        Полный README на GitHub:
+                        <a href="https://github.com/alekskobelev/Aleksander_Skobelev_QA/blob/master/artifacts/README.md"
+                            target="_blank" rel="noopener noreferrer" class="inline-link">artifacts/README.md</a>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="sql">
+            <div class="container">
+                <h2 class="section-title">2. SQL-проверки для PostgreSQL (схема QA Kit)</h2>
+                <p class="section-sub">
+                    7 реальных запросов к таблицам <code>orders</code>, <code>customers</code>, <code>order_items</code>,
+                    <code>payments</code> и <code>order_events</code> (<code>001_schema.sql</code> в <code>qa_kit</code>).
+                </p>
+                <div class="card">
+                    <h4>Поиск дубликатов событий смены статуса в <code>order_events</code></h4>
+                    <pre><code>SELECT
+    order_id, type, status,
+    COUNT(*)                        AS events_count,
+    ARRAY_AGG(event_id ORDER BY id) AS event_ids,
+    MIN(created_at)                 AS first_at,
+    MAX(created_at)                 AS last_at
+FROM order_events
+GROUP BY order_id, type, status
+HAVING COUNT(*) > 1
+ORDER BY last_at DESC;</code></pre>
+
+                    <h4>Сверка суммы заказа с позициями (<code>JOIN</code> + <code>GROUP BY</code> + <code>HAVING</code>)</h4>
+                    <pre><code>SELECT
+    o.id,
+    o.total_amount,
+    SUM(oi.quantity * oi.unit_price) AS calculated_amount,
+    o.total_amount - SUM(oi.quantity * oi.unit_price) AS diff
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.id
+GROUP BY o.id, o.total_amount
+HAVING o.total_amount <> SUM(oi.quantity * oi.unit_price);</code></pre>
+
+                    <h4>Расхождение статуса заказа и последнего события (<code>DISTINCT ON</code>)</h4>
+                    <pre><code>WITH latest_events AS (
+    SELECT DISTINCT ON (order_id)
+        order_id, event_id, type, status AS event_status, created_at
+    FROM order_events
+    ORDER BY order_id, created_at DESC, id DESC
+)
+SELECT o.id, o.status AS order_status, le.event_status, le.event_id, le.created_at
+FROM orders o
+JOIN latest_events le ON le.order_id = o.id
+WHERE o.status <> le.event_status;</code></pre>
+
+                    <p class="note">
+                        Все 7 запросов (включая проверку <code>paid</code> без оплаты, заказы без <code>order_created</code>
+                        и сводку по сегментам клиентов) — в файле на GitHub:
+                        <a href="https://github.com/alekskobelev/Aleksander_Skobelev_QA/blob/master/artifacts/sql-checks.md"
+                            target="_blank" rel="noopener noreferrer" class="inline-link">artifacts/sql-checks.md</a>.
                     </p>
                 </div>
             </div>
@@ -508,7 +601,7 @@
 
         <section id="bug-report">
             <div class="container">
-                <h2 class="section-title">2. Пример обезличенного баг-репорта</h2>
+                <h2 class="section-title">3. Пример обезличенного баг-репорта</h2>
                 <p class="section-sub">Формат оформления дефектов, с которым удобно работать разработчикам</p>
                 <div class="card">
                     <div>
@@ -518,8 +611,8 @@
                     </div>
                     <h3>Повторное нажатие «Оплатить» при задержке сети отправляет дубликат события оплаты и переводит заказ в 500</h3>
                     <div class="meta-grid">
-                        <div><span class="meta-label">Окружение:</span> Stage (<code>portal.example.test</code>), Chrome 131, Charles Proxy (Slow 3G)</div>
-                        <div><span class="meta-label">Воспроизводимость:</span> 5 из 5 попыток</div>
+                        <div><span class="meta-label">Окружение:</span> Stage (<code>portal.example.test</code>), build <code>2026.12.08-rc2</code> (<code>abc1234</code>), Chrome 131, Charles Proxy</div>
+                        <div><span class="meta-label">Аккаунт / Воспроизводимость:</span> <code>b2b_manager</code> • 5 из 5 попыток</div>
                     </div>
 
                     <h4>Предусловия и шаги</h4>
@@ -533,7 +626,7 @@
                     <h4>Фактический vs Ожидаемый результат</h4>
                     <ul>
                         <li><strong>Факт:</strong> кнопка не блокируется; уходят 2 параллельных <code>POST /pay</code> без <code>Idempotency-Key</code>. Первый возвращает <code>200 OK</code>, второй попадает в race condition и отдаёт <code>500 Internal Server Error</code> — в UI показана ошибка при фактически оплаченном заказе.</li>
-                        <li><strong>Ожидание:</strong> блокировка кнопки на время запроса на клиенте + транзакционная проверка/<code>Idempotency-Key</code> на бэкенде (контролируемый <code>200/400/409</code> без дублирующего события).</li>
+                        <li><strong>Ожидание:</strong> блокировка кнопки на время запроса на клиенте + транзакционная проверка/<code>Idempotency-Key</code> на бэкенде (контролируемый <code>409 Conflict</code> или идемпотентный <code>200 OK</code> без дубля события).</li>
                     </ul>
 
                     <h4>Доказательства (обезличенные)</h4>
@@ -541,10 +634,19 @@
 POST /api/v1/orders/4821/pay HTTP/1.1  ->  500 Internal Server Error  (1512 ms)  trace_id=9f3c...a21
 
 -- PostgreSQL:
-SELECT order_id, type, status, created_at FROM order_events WHERE order_id = 4821 ORDER BY created_at;
--- Факт: 2 записи order_status_changed (paid) с разницей 31 мс.</code></pre>
+SELECT id, event_id, order_id, type, status, created_at
+FROM order_events WHERE order_id = 4821 ORDER BY created_at, id;
+-- Факт: 2 разные записи с разными event_id для order_status_changed (paid) с разницей 31 мс.</code></pre>
+
+                    <h4>Рекомендация по декомпозиции (FE / BE)</h4>
+                    <ul>
+                        <li><code>BUG-FE-1042a</code>: блокировка кнопки «Оплатить заказ» (<code>disabled</code> + spinner) на время <code>in-flight</code> запроса.</li>
+                        <li><code>BUG-BE-1042b</code>: атомарный переход статуса + <code>Idempotency-Key</code> и ответ <code>409 Conflict</code> без дубликатов в <code>order_events</code>.</li>
+                    </ul>
                     <p class="note">
-                        Полная Markdown-версия: <a href="bug-report-example.md" class="inline-link">artifacts/bug-report-example.md</a>.
+                        Полная версия на GitHub:
+                        <a href="https://github.com/alekskobelev/Aleksander_Skobelev_QA/blob/master/artifacts/bug-report-example.md"
+                            target="_blank" rel="noopener noreferrer" class="inline-link">artifacts/bug-report-example.md</a>.
                     </p>
                 </div>
             </div>
@@ -552,14 +654,15 @@ SELECT order_id, type, status, created_at FROM order_events WHERE order_id = 482
 
         <section id="test-cases">
             <div class="container">
-                <h2 class="section-title">3. Матрица тест-кейсов (обезличенные примеры)</h2>
-                <p class="section-sub">Позитивные, негативные, граничные, интеграционные и mobile-сценарии</p>
+                <h2 class="section-title">4. Матрица тест-кейсов, State Machine и BVA</h2>
+                <p class="section-sub">Позитивные, негативные, граничные, интеграционные и mobile-сценарии с приоритетами</p>
                 <div class="card">
                     <div class="table-wrap">
                         <table>
                             <thead>
                                 <tr>
                                     <th>ID</th>
+                                    <th>Приор.</th>
                                     <th>Тип</th>
                                     <th>Сценарий</th>
                                     <th>Ожидаемый результат</th>
@@ -568,48 +671,56 @@ SELECT order_id, type, status, created_at FROM order_events WHERE order_id = 482
                             <tbody>
                                 <tr>
                                     <td><strong>TC-01</strong></td>
+                                    <td><strong>P0</strong></td>
                                     <td>Positive / API</td>
                                     <td>Создание заказа (<code>POST /orders</code>) с полным телом</td>
-                                    <td><code>200</code>, <code>status="created"</code>, <code>RUB</code>, запись в БД и событие <code>order_created</code></td>
+                                    <td><code>200</code>, <code>status="created"</code>, <code>RUB</code>, запись в БД и <code>order_created</code></td>
                                 </tr>
                                 <tr>
                                     <td><strong>TC-02</strong></td>
+                                    <td><strong>P0</strong></td>
                                     <td>Positive / Lifecycle</td>
                                     <td>Переходы <code>created → paid → shipped → delivered</code></td>
                                     <td><code>200</code> на каждом шаге; 3 события <code>order_status_changed</code> в <code>order_events</code></td>
                                 </tr>
                                 <tr>
                                     <td><strong>TC-03</strong></td>
+                                    <td><strong>P1</strong></td>
                                     <td>Negative / State</td>
                                     <td>Запрещённый переход <code>delivered → paid</code></td>
                                     <td><code>400</code> с точным <code>detail</code>, статус в БД не меняется</td>
                                 </tr>
                                 <tr>
                                     <td><strong>TC-04</strong></td>
+                                    <td><strong>P1</strong></td>
                                     <td>Negative / Validation</td>
                                     <td>Создание заказа без обязательного <code>customer</code></td>
                                     <td><code>422</code>, ошибка валидации указывает на поле <code>customer</code></td>
                                 </tr>
                                 <tr>
                                     <td><strong>TC-05</strong></td>
+                                    <td><strong>P1</strong></td>
                                     <td>Boundary / Pagination</td>
-                                    <td>Границы <code>per_page</code>: <code>1</code>, <code>500</code>, <code>501</code></td>
-                                    <td><code>1</code> и <code>500</code> → <code>200</code> и заголовки; <code>501</code> → <code>422</code></td>
+                                    <td>Границы <code>per_page</code>: <code>0</code>, <code>1</code>, <code>500</code>, <code>501</code></td>
+                                    <td><code>1</code> и <code>500</code> → <code>200</code> и заголовки; <code>0</code> и <code>501</code> → <code>422</code></td>
                                 </tr>
                                 <tr>
                                     <td><strong>TC-06</strong></td>
+                                    <td><strong>P0</strong></td>
                                     <td>Security / IDOR</td>
                                     <td>Запрос чужого заказа под токеном другого пользователя</td>
                                     <td><code>403</code> (или <code>404</code>), данные другого клиента не раскрываются</td>
                                 </tr>
                                 <tr>
                                     <td><strong>TC-07</strong></td>
+                                    <td><strong>P1</strong></td>
                                     <td>Integration / CRM</td>
                                     <td>Сбой webhook CRM (<code>503</code> через WireMock)</td>
                                     <td>Статус сохранён локально, ошибка в Sentry/Kibana, retry без потери события</td>
                                 </tr>
                                 <tr>
                                     <td><strong>TC-08</strong></td>
+                                    <td><strong>P2</strong></td>
                                     <td>Mobile / Web</td>
                                     <td>Переход по диплинку из PUSH на статус заказа</td>
                                     <td>Открывается карточка заказа; при истёкшей сессии — логин и возврат</td>
@@ -618,12 +729,120 @@ SELECT order_id, type, status, created_at FROM order_events WHERE order_id = 482
                         </table>
                     </div>
                 </div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <h3>State Machine переходов (<code>qa_kit</code>)</h3>
+                        <div class="table-wrap">
+                            <table class="compact">
+                                <thead>
+                                    <tr>
+                                        <th>Статус \ Действие</th>
+                                        <th><code>pay</code></th>
+                                        <th><code>ship</code></th>
+                                        <th><code>deliver</code></th>
+                                        <th><code>cancel</code></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>created</code></td>
+                                        <td class="status-ok">200 → paid</td>
+                                        <td class="status-err">400</td>
+                                        <td class="status-err">400</td>
+                                        <td class="status-ok">200 → cancelled</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>paid</code></td>
+                                        <td class="status-err">400</td>
+                                        <td class="status-ok">200 → shipped</td>
+                                        <td class="status-err">400</td>
+                                        <td class="status-ok">200 → cancelled</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>shipped</code></td>
+                                        <td class="status-err">400</td>
+                                        <td class="status-err">400</td>
+                                        <td class="status-ok">200 → delivered</td>
+                                        <td class="status-err">400</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>delivered</code></td>
+                                        <td class="status-err">400</td>
+                                        <td class="status-err">400</td>
+                                        <td class="status-err">400</td>
+                                        <td class="status-err">400</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>cancelled</code></td>
+                                        <td class="status-err">400</td>
+                                        <td class="status-err">400</td>
+                                        <td class="status-err">400</td>
+                                        <td class="status-err">400</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Граничные значения пагинации (BVA)</h3>
+                        <div class="table-wrap">
+                            <table class="compact">
+                                <thead>
+                                    <tr>
+                                        <th>Параметр</th>
+                                        <th>Значение</th>
+                                        <th>Ожидание</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>page</code></td>
+                                        <td><code>0</code> / <code>-1</code></td>
+                                        <td><code>422</code> (<code>ge=1</code>)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>page</code></td>
+                                        <td><code>1</code></td>
+                                        <td><code>200</code>, <code>X-Page: 1</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>page</code></td>
+                                        <td><code>999999</code></td>
+                                        <td><code>200</code>, к последней странице</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>per_page</code></td>
+                                        <td><code>0</code></td>
+                                        <td><code>422</code> (<code>ge=1</code>)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>per_page</code></td>
+                                        <td><code>1</code> / <code>500</code></td>
+                                        <td><code>200</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>per_page</code></td>
+                                        <td><code>501</code></td>
+                                        <td><code>422</code> (<code>le=500</code>)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>status</code></td>
+                                        <td><code>unknown_status</code></td>
+                                        <td><code>200</code>, <code>[]</code>, <code>Pages: 1</code></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
         <section id="checklist">
             <div class="container">
-                <h2 class="section-title">4. Smoke-чек-лист перед релизом</h2>
+                <h2 class="section-title">5. Smoke-чек-лист перед релизом</h2>
                 <div class="card">
                     <ul class="checklist">
                         <li>☐ <code>GET /health</code> возвращает <code>200 {"status":"ok"}</code> (PostgreSQL доступен)</li>
@@ -636,7 +855,9 @@ SELECT order_id, type, status, created_at FROM order_events WHERE order_id = 482
                         <li>☐ Вёрстка ключевых экранов не ломается на ширине <code>375px</code></li>
                     </ul>
                     <p class="note">
-                        Полная Markdown-версия: <a href="test-cases-example.md" class="inline-link">artifacts/test-cases-example.md</a>.
+                        Полная версия на GitHub:
+                        <a href="https://github.com/alekskobelev/Aleksander_Skobelev_QA/blob/master/artifacts/test-cases-example.md"
+                            target="_blank" rel="noopener noreferrer" class="inline-link">artifacts/test-cases-example.md</a>.
                     </p>
                 </div>
             </div>

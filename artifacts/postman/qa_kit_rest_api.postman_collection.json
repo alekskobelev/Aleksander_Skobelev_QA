@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a7c2e9f0-4b83-4d15-9a6e-12f34c56d789",
     "name": "QA Kit — REST API Regression & Contract Checks",
-    "description": "Коллекция проверок REST API для локального Docker-стенда QA Kit (https://github.com/alekskobelev/qa_kit). Охватывает health-check, каталог с проверкой заголовков пагинации, полный жизненный цикл заказа, сценарий отмены и негативные/граничные проверки (400, 404, 422).",
+    "description": "Коллекция проверок REST API для локального Docker-стенда QA Kit (https://github.com/alekskobelev/qa_kit). Запускать папки по порядку (01 → 04): папка 04 переиспользует orderId и cancelOrderId. Авторизация в учебном стенде QA Kit отсутствует, поэтому кейсы 401/403/IDOR вынесены в test-cases-example.md.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -19,12 +19,14 @@
                   "pm.test('HTTP 200 OK', function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
+                  "pm.test('Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
                   "pm.test('Response time < 1000ms', function () {",
                   "    pm.expect(pm.response.responseTime).to.be.below(1000);",
                   "});",
                   "pm.test('status === ok', function () {",
-                  "    const body = pm.response.json();",
-                  "    pm.expect(body).to.have.property('status', 'ok');",
+                  "    pm.expect(pm.response.json()).to.have.property('status', 'ok');",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -48,8 +50,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('HTTP 200 OK', function () {",
+                  "pm.test('HTTP 200 OK + JSON', function () {",
                   "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
                   "});",
                   "pm.test('Заголовки пагинации присутствуют и валидны', function () {",
                   "    ['X-Total-Count', 'X-Page', 'X-Per-Page', 'X-Total-Pages'].forEach(function (h) {",
@@ -59,13 +62,16 @@
                   "    pm.expect(pm.response.headers.get('X-Page')).to.eql('1');",
                   "    pm.expect(pm.response.headers.get('X-Per-Page')).to.eql('10');",
                   "});",
-                  "pm.test('Тело — массив клиентов с обязательными полями', function () {",
+                  "pm.test('Тело — массив клиентов с обязательными полями и типами', function () {",
                   "    const list = pm.response.json();",
                   "    pm.expect(list).to.be.an('array');",
                   "    pm.expect(list.length).to.be.at.most(10);",
                   "    if (list.length > 0) {",
-                  "        pm.expect(list[0]).to.include.all.keys('id', 'name', 'email', 'city', 'segment');",
-                  "        pm.environment.set('customerId', String(list[0].id));",
+                  "        const c = list[0];",
+                  "        pm.expect(c).to.include.all.keys('id', 'name', 'email', 'city', 'segment');",
+                  "        pm.expect(c.id).to.be.a('number');",
+                  "        pm.expect(c.email).to.be.a('string').and.include('@');",
+                  "        pm.environment.set('customerId', String(c.id));",
                   "    }",
                   "});"
                 ],
@@ -94,8 +100,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('HTTP 200 OK', function () {",
+                  "pm.test('HTTP 200 OK + JSON', function () {",
                   "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
                   "});",
                   "pm.test('Заголовки пагинации корректны', function () {",
                   "    ['X-Total-Count', 'X-Page', 'X-Per-Page', 'X-Total-Pages'].forEach(function (h) {",
@@ -108,6 +115,8 @@
                   "    if (list.length > 0) {",
                   "        const p = list[0];",
                   "        pm.expect(p).to.include.all.keys('id', 'sku', 'title', 'category', 'price');",
+                  "        pm.expect(p.id).to.be.a('number');",
+                  "        pm.expect(p.sku).to.be.a('string').and.not.empty;",
                   "        pm.expect(Number(p.price)).to.be.at.least(0);",
                   "    }",
                   "});"
@@ -153,8 +162,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('HTTP 200 OK', function () {",
+                  "pm.test('HTTP 200 OK + JSON', function () {",
                   "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
                   "});",
                   "pm.test('Заказ создан с дефолтными полями', function () {",
                   "    const body = pm.response.json();",
@@ -194,8 +204,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('HTTP 200 OK', function () {",
+                  "pm.test('HTTP 200 OK + JSON', function () {",
                   "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
                   "});",
                   "pm.test('Данные совпадают с созданным заказом', function () {",
                   "    const body = pm.response.json();",
@@ -219,14 +230,15 @@
           }
         },
         {
-          "name": "GET /orders?status=created — фильтр по статусу",
+          "name": "GET /orders?status=created — фильтр и присутствие заказа",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('HTTP 200 OK', function () {",
+                  "pm.test('HTTP 200 OK + JSON', function () {",
                   "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
                   "});",
                   "pm.test('Все записи имеют status === created', function () {",
                   "    const list = pm.response.json();",
@@ -235,8 +247,14 @@
                   "        pm.expect(item.status).to.eql('created');",
                   "    });",
                   "});",
-                  "pm.test('Заголовок X-Total-Pages >= 1', function () {",
-                  "    pm.expect(Number(pm.response.headers.get('X-Total-Pages'))).to.be.at.least(1);",
+                  "pm.test('Если всё помещается на 1 страницу — новый orderId присутствует', function () {",
+                  "    const totalPages = Number(pm.response.headers.get('X-Total-Pages'));",
+                  "    pm.expect(totalPages).to.be.at.least(1);",
+                  "    if (totalPages === 1) {",
+                  "        const targetId = Number(pm.environment.get('orderId'));",
+                  "        const ids = pm.response.json().map(function (o) { return o.id; });",
+                  "        pm.expect(ids).to.include(targetId);",
+                  "    }",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -247,14 +265,42 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/orders?page=1&per_page=50&status=created",
+              "raw": "{{baseUrl}}/orders?page=1&per_page=500&status=created",
               "host": ["{{baseUrl}}"],
               "path": ["orders"],
               "query": [
                 { "key": "page", "value": "1" },
-                { "key": "per_page", "value": "50" },
+                { "key": "per_page", "value": "500" },
                 { "key": "status", "value": "created" }
               ]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:id/ship — пропуск оплаты created → shipped (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Точное сообщение о запрещённом переходе', function () {",
+                  "    pm.expect(pm.response.json().detail).to.eql(\"Cannot change status from 'created' to 'shipped'\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/ship",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}", "ship"]
             }
           }
         },
@@ -283,6 +329,34 @@
               "raw": "{{baseUrl}}/orders/{{orderId}}/pay",
               "host": ["{{baseUrl}}"],
               "path": ["orders", "{{orderId}}", "pay"]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:id/deliver — пропуск отгрузки paid → delivered (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Точное сообщение о запрещённом переходе', function () {",
+                  "    pm.expect(pm.response.json().detail).to.eql(\"Cannot change status from 'paid' to 'delivered'\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/deliver",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}", "deliver"]
             }
           }
         },
@@ -345,7 +419,7 @@
       ]
     },
     {
-      "name": "03. Cancel Flow",
+      "name": "03. Cancel Flow (created & paid)",
       "item": [
         {
           "name": "POST /orders — минимальное тело запроса",
@@ -354,8 +428,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('HTTP 200 OK', function () {",
+                  "pm.test('HTTP 200 OK + JSON', function () {",
                   "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
                   "});",
                   "pm.test('Опциональные поля равны null, статус created', function () {",
                   "    const body = pm.response.json();",
@@ -412,6 +487,98 @@
               "path": ["orders", "{{cancelOrderId}}", "cancel"]
             }
           }
+        },
+        {
+          "name": "POST /orders — заказ для отмены после оплаты",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Сохранён paidCancelOrderId', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('created');",
+                  "    pm.environment.set('paidCancelOrderId', String(body.id));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": \"QA Paid Cancel Flow\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:id/pay — подготовка к отмене paid → cancelled",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Статус paid', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('paid');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{paidCancelOrderId}}/pay",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{paidCancelOrderId}}", "pay"]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/:id/cancel — paid → cancelled",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Статус изменился на cancelled', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('cancelled');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{paidCancelOrderId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{paidCancelOrderId}}", "cancel"]
+            }
+          }
         }
       ]
     },
@@ -456,6 +623,68 @@
           }
         },
         {
+          "name": "GET /orders?page=0 — ниже минимума (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('detail содержит page', function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json().detail)).to.include('page');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?page=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "page", "value": "0" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /orders?per_page=0 — ниже минимума (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('detail содержит per_page', function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json().detail)).to.include('per_page');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?per_page=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "per_page", "value": "0" }
+              ]
+            }
+          }
+        },
+        {
           "name": "GET /orders?per_page=501 — превышение максимума (422)",
           "event": [
             {
@@ -483,6 +712,102 @@
               "query": [
                 { "key": "per_page", "value": "501" }
               ]
+            }
+          }
+        },
+        {
+          "name": "GET /orders?page=999999 — нормализация к последней странице (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('X-Page нормализован к X-Total-Pages', function () {",
+                  "    const page = Number(pm.response.headers.get('X-Page'));",
+                  "    const totalPages = Number(pm.response.headers.get('X-Total-Pages'));",
+                  "    pm.expect(totalPages).to.be.at.least(1);",
+                  "    pm.expect(page).to.eql(totalPages);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?page=999999&per_page=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "page", "value": "999999" },
+                { "key": "per_page", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /orders?status=unknown_status — пустая выборка (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Пустой массив и X-Total-Pages === 1', function () {",
+                  "    pm.expect(pm.response.json()).to.eql([]);",
+                  "    pm.expect(pm.response.headers.get('X-Total-Count')).to.eql('0');",
+                  "    pm.expect(pm.response.headers.get('X-Total-Pages')).to.eql('1');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?status=unknown_status",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "status", "value": "unknown_status" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /orders/abc — нечисловой ID (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('detail содержит order_id', function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json().detail)).to.include('order_id');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "abc"]
             }
           }
         },
