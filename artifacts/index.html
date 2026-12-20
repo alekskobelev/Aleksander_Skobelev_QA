@@ -494,7 +494,7 @@
                 <p class="section-sub">
                     Составлена по фактическому контракту FastAPI-сервиса из
                     <a href="https://github.com/alekskobelev/qa_kit" target="_blank" rel="noopener noreferrer"
-                        class="inline-link">alekskobelev/qa_kit</a> (коммит <code>54e3b78</code>): 37 запросов в 5 папках с
+                        class="inline-link">alekskobelev/qa_kit</a> (коммит <code>5646400</code>): 37 запросов в 5 папках с
                     <code>pm.test(...)</code> проверками статус-кодов, <code>Content-Type</code>, полей, типов,
                     заголовков пагинации, Redis <code>X-Cache</code>, WireMock-ответов и цепочкой переменных.
                 </p>
@@ -550,9 +550,12 @@
                     <pre><code>npx newman run artifacts/postman/qa_kit_rest_api.postman_collection.json \
   -e artifacts/postman/qa_kit_local.postman_environment.json</code></pre>
                     <p class="note">
+                        <p class="note">
                         Папки <code>04</code>–<code>05</code> переиспользуют переменные из <code>01</code>–<code>03</code> — запускайте
                         коллекцию по порядку (<code>01 → 05</code>). Также можно запускать через Nginx API Gateway
-                        (<code>baseUrl = http://localhost:8088/api</code>). У учебного стенда <code>qa_kit</code> нет
+                        (<code>baseUrl = http://localhost:8088/api</code>); сам API в <code>qa_kit</code> поддерживает
+                        <code>Idempotency-Key</code> на <code>/pay</code>, W3C <code>traceparent</code> и Kafka DLQ
+                        (<code>order_events_dlq</code>). У учебного стенда <code>qa_kit</code> нет
                         авторизации, поэтому кейс <code>401/403/IDOR</code> вынесен в матрицу тест-кейсов (<code>TC-06</code>).
                         Полный README на GitHub:
                         <a href="https://github.com/alekskobelev/Aleksander_Skobelev_QA/blob/master/artifacts/README.md"

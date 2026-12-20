@@ -2,7 +2,7 @@
 
 Набор реальных проверочных запросов к таблицам из [`infra/postgres/migrations/001_schema.sql`](https://github.com/alekskobelev/qa_kit/blob/master/infra/postgres/migrations/001_schema.sql) (`orders`, `customers`, `products`, `order_items`, `payments`, `order_events`).
 
-Подключение к локальному PostgreSQL 18 стенда: `127.0.0.1:15432` (подробные параметры — в руководстве запуска `qa_kit`).
+Подключение к локальному PostgreSQL 18 стенда: `127.0.0.1:15432`. Также в `qa_kit` (`5646400`) есть автонастраиваемый **Metabase** (`http://localhost:3001`, профиль `analytics`: `docker compose --profile analytics up -d metabase-init`, read-only роль `metabase_reader`). Подробные параметры — в руководстве запуска `qa_kit`.
 
 ---
 
@@ -42,7 +42,7 @@ HAVING o.total_amount <> SUM(oi.quantity * oi.unit_price);
 
 ## 3. Сверка заказов в статусе `paid` / `shipped` / `delivered` без успешной оплаты
 
-> *В актуальной версии `qa_kit` (`54e3b78`) метод `POST /orders/{id}/pay` создаёт запись в `payments` (`succeeded` при успешной оплате, `declined` при отказе `402`/`403`), поэтому запрос полностью валиден на реальных данных стенда.*
+> *Начиная с коммита `54e3b78` в `qa_kit` метод `POST /orders/{id}/pay` создаёт запись в `payments` (`succeeded` при успешной оплате, `declined` при отказе `402`/`403`), поэтому запрос полностью валиден на реальных данных стенда.*
 
 ```sql
 SELECT

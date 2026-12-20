@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a7c2e9f0-4b83-4d15-9a6e-12f34c56d789",
     "name": "QA Kit — REST API Regression & Contract Checks",
-    "description": "Коллекция проверок REST API для обновлённого стенда QA Kit (https://github.com/alekskobelev/qa_kit, 54e3b78). Запускать папки по порядку (01 → 05). Доступна работа как напрямую (http://localhost:8000), так и через Nginx API Gateway (http://localhost:8088/api). Учебный стенд не использует авторизацию, поэтому кейсы 401/403/IDOR вынесены в test-cases-example.md.",
+    "description": "Коллекция проверок REST API для обновлённого стенда QA Kit (https://github.com/alekskobelev/qa_kit, 5646400). Запускать папки по порядку (01 → 05). Доступна работа как напрямую (http://localhost:8000), так и через Nginx API Gateway (http://localhost:8088/api). Учебный стенд не использует авторизацию, поэтому кейсы 401/403/IDOR вынесены в test-cases-example.md.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
