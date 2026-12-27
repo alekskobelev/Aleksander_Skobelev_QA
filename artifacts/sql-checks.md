@@ -2,7 +2,7 @@
 
 Набор реальных проверочных запросов к таблицам из [`infra/postgres/migrations/001_schema.sql`](https://github.com/alekskobelev/qa_kit/blob/master/infra/postgres/migrations/001_schema.sql) (`orders`, `customers`, `products`, `order_items`, `payments`, `order_events`).
 
-Подключение к локальному PostgreSQL 18 стенда: `127.0.0.1:15432`. Также в `qa_kit` (`5646400`) есть автонастраиваемый **Metabase** (`http://localhost:3001`, профиль `analytics`: `docker compose --profile analytics up -d metabase-init`, read-only роль `metabase_reader`). Подробные параметры — в руководстве запуска `qa_kit`.
+Подключение к локальному PostgreSQL 18 стенда: `127.0.0.1:15432`. Также в `qa_kit` (`512ed07`) есть автонастраиваемый **Metabase** (`http://localhost:3001`, профиль `analytics`: `docker compose --profile analytics up -d metabase-init`, read-only роль `metabase_reader`). Подробные параметры — в руководстве запуска `qa_kit`.
 
 ---
 
