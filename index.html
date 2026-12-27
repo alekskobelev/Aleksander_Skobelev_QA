@@ -469,6 +469,17 @@
             flex-grow: 1;
         }
 
+        .project-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .project-links .project-link {
+            margin-top: 0;
+        }
+
         .project-link {
             display: inline-flex;
             align-items: center;
@@ -1119,8 +1130,12 @@
                         <p>E2E-тесты на JavaScript и TypeScript с Page Object, 10 автономными спеками, локальными
                             стендами, мостом запуска реального Cypress, GitHub Actions CI и интерактивным HTML-курсом
                             (12 модулей, песочница, симулятор, словарь на 68 терминов).</p>
-                        <a href="https://github.com/alekskobelev/autotesting_JavaScript_Cypress" target="_blank"
-                            rel="noopener noreferrer" class="project-link">Открыть репозиторий <span aria-hidden="true">→</span></a>
+                        <div class="project-links">
+                            <a href="https://alekskobelev.github.io/autotesting_JavaScript_Cypress/" target="_blank"
+                                rel="noopener noreferrer" class="project-link">Открыть курс <span aria-hidden="true">→</span></a>
+                            <a href="https://github.com/alekskobelev/autotesting_JavaScript_Cypress" target="_blank"
+                                rel="noopener noreferrer" class="project-link">Репозиторий <span aria-hidden="true">→</span></a>
+                        </div>
                     </div>
 
                     <div class="card project-card">
